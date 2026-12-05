@@ -54,10 +54,11 @@ def _primera(*familias):
 
 
 DISPLAY = _primera("Franklin Gothic Medium", "Impact", "Segoe UI", "Arial")
-# Bahnschrift es la DIN condensada de Microsoft: en versales y con tracking
-# da el registro de cartel. Segoe UI en caja baja daba aire de cuadro de
-# dialogo, que es justo lo que una portada de jazz no debe tener.
-CUERPO = _primera("Bahnschrift", "Franklin Gothic Medium", "Segoe UI", "Arial")
+# Una sola familia para todo el texto, diferenciada por tamaño, color y
+# tracking. Es el movimiento clasico de cartel: tres familias compitiendo se
+# ven como una plantilla, una sola bien graduada se ve como un sistema.
+# Consolas queda solo para las cifras, que es donde la monoespaciada aporta.
+CUERPO = _primera("Franklin Gothic Medium", "Bahnschrift", "Segoe UI", "Arial")
 MONO = _primera("Consolas", "DejaVu Sans Mono")
 FINO = "\u2009"
 
@@ -156,15 +157,15 @@ cuerpo_tit = cuerpo_para_ancho(TITULO, DISPLAY, ANCHO - TRACK_TIT * (len(TITULO)
 texto_tracking(ax, TX, H * 0.775, TITULO, cuerpo_tit, DISPLAY, BERMELLON,
                tracking=TRACK_TIT, dpi=DPI, zorder=15)
 
-ax.add_patch(Rectangle((TX, H * 0.655), ANCHO, 6, facecolor=TINTA,
+ax.add_patch(Rectangle((TX, H * 0.668), ANCHO, 6, facecolor=TINTA,
                        edgecolor="none", zorder=15))
 
-texto_tracking(ax, TX, H * 0.578, "PRONÓSTICO DE LA ENVOLVENTE DE ENERGÍA", 15.5,
-               CUERPO, TINTA, tracking=1.5, dpi=DPI, zorder=15)
-texto_tracking(ax, TX, H * 0.504, "EN UNA GRABACIÓN DE JAZZ FUSION", 15.5,
-               CUERPO, TINTA, tracking=1.5, dpi=DPI, zorder=15, alpha=0.62)
+texto_tracking(ax, TX, H * 0.592, "PRONÓSTICO DE LA ENVOLVENTE DE ENERGÍA", 16,
+               CUERPO, TINTA, tracking=1.9, dpi=DPI, zorder=15)
+texto_tracking(ax, TX, H * 0.520, "EN UNA GRABACIÓN DE JAZZ FUSION", 16,
+               CUERPO, TINTA, tracking=1.9, dpi=DPI, zorder=15, alpha=0.58)
 
-texto_tracking(ax, TX, H * 0.448, "RNN · LSTM · GRU · TRANSFORMER", 12.5,
+texto_tracking(ax, TX, H * 0.432, "RNN · LSTM · GRU · TRANSFORMER", 12.5,
                CUERPO, BERMELLON, tracking=2.4, dpi=DPI, zorder=15)
 
 # --- el metodo: la red recurrente desplegada --------------------------------
@@ -207,8 +208,8 @@ ax.text(W - MD, H * 0.098, "36 517 pasos · 43 Hz", color=TINTA, fontsize=9.5,
 
 # pie: la firma a la izquierda, el credito de la pista a la derecha
 ax.add_patch(Rectangle((0, 0), W, H * 0.072, facecolor=TINTA, edgecolor="none", zorder=15))
-texto_tracking(ax, 56, H * 0.036, "CRISTOPHER ANGULO", 12, CUERPO, CREMA,
-               tracking=2.6, dpi=DPI, zorder=16)
+texto_tracking(ax, 56, H * 0.036, "CRISTOPHER ANGULO AHUMADA", 12, CUERPO,
+               CREMA, tracking=2.8, dpi=DPI, zorder=16)
 ax.text(W - MD, H * 0.036, "Menage A Trois · John Russell · CC · MTG-Jamendo",
         color=OCRE, fontsize=10, family=MONO, ha="right", va="center", zorder=16,
         alpha=0.78)
