@@ -43,6 +43,21 @@ BRONCE = "#7d5c34"
 
 rng = np.random.default_rng(SEED)
 
+def _primera(*familias):
+    """La primera familia instalada; DejaVu Sans si no hay ninguna."""
+    import matplotlib.font_manager as fm
+    hay = {f.name for f in fm.fontManager.ttflist}
+    for f in familias:
+        if f in hay:
+            return f
+    return "DejaVu Sans"
+
+
+DISPLAY = _primera("Franklin Gothic Medium", "Segoe UI", "Arial")
+CUERPO = _primera("Segoe UI", "Corbel", "Calibri", "Arial")
+MONO = _primera("Consolas", "DejaVu Sans Mono")
+
+
 # --- datos ------------------------------------------------------------------
 def cargar_envolvente() -> np.ndarray:
     ruta = Path(__file__).with_name("envolvente_banner.csv")
@@ -123,10 +138,10 @@ ax.add_patch(plt.Circle((CX, CY), R_INT * 0.95, facecolor="#c9832c",
 ax.add_patch(plt.Circle((CX, CY), R_INT * 0.95, facecolor="#120b06",
                         alpha=0.18, edgecolor="none", zorder=5))
 ax.add_patch(plt.Circle((CX, CY), 5.5, facecolor="#0d0805", edgecolor="none", zorder=7))
-ax.text(CX, CY + R_INT * 0.40, "43 Hz", color="#2a1708", fontsize=9.5,
-        family="DejaVu Sans", ha="center", va="center", zorder=6, alpha=0.85)
-ax.text(CX, CY - R_INT * 0.44, "36.517", color="#2a1708", fontsize=9.5,
-        family="DejaVu Sans", ha="center", va="center", zorder=6, alpha=0.85)
+ax.text(CX, CY + R_INT * 0.42, "43 Hz", color="#33200c", fontsize=10,
+        family=MONO, ha="center", va="center", zorder=6, alpha=0.82)
+ax.text(CX, CY - R_INT * 0.46, "36 517 pasos", color="#33200c", fontsize=8.5,
+        family=MONO, ha="center", va="center", zorder=6, alpha=0.72)
 
 # --- destello especular: la luz resbalando sobre el vinilo ------------------
 luz = np.exp(-(((xx - (CX - R_EXT * 0.42)) * 0.9 + (yy - (CY + R_EXT * 0.52)) * 1.5) ** 2)
@@ -155,24 +170,60 @@ velo[..., 0], velo[..., 1], velo[..., 2] = 0.051, 0.031, 0.018
 velo[..., 3] = rampa * 0.88
 ax.imshow(velo, extent=[0, W, 0, H], origin="lower", zorder=8, interpolation="bilinear")
 
-# --- texto -------------------------------------------------------------------
-TX = W * 0.595
+# --- texto ---------------------------------------------------------------
+# Tipografia en clave Blue Note: Franklin Gothic ---lo mas cercano a la News
+# Gothic que Reid Miles uso en las portadas del sello--- para el titulo en
+# versales, Segoe UI para el texto corrido y Consolas para la linea de datos.
+# El contraste entre la gotica de display y la monoespaciada es deliberado:
+# separa el nombre del proyecto de las cifras que lo describen.
+#
+# matplotlib no tiene letter-spacing, asi que el tracking se consigue
+# intercalando espacios finos (U+2009) o de pelo (U+200A) entre caracteres.
+TX = W * 0.575
 SOMBRA = "#0b0603"
-def halo(a): return [pe.withStroke(linewidth=a, foreground=SOMBRA)]
+FINO = " "   # Franklin Gothic no trae el de pelo (U+200A): solo este
 
-ax.text(TX, H * 0.705, "GrooveCast", color=CREMA, fontsize=52, fontweight="bold",
-        family="DejaVu Sans", ha="left", va="center", zorder=10, path_effects=halo(7))
-ax.plot([TX, TX + 178], [H * 0.580, H * 0.580], color=AMBAR, lw=3.0, alpha=0.95,
-        zorder=10, solid_capstyle="round", path_effects=[pe.withStroke(linewidth=6, foreground=SOMBRA)])
-ax.text(TX, H * 0.500, "Pronóstico de la envolvente", color="#f4e7d4", fontsize=15.5,
-        family="DejaVu Sans", ha="left", va="center", zorder=10, path_effects=halo(4.5))
-ax.text(TX, H * 0.420, "de energía en jazz fusion", color="#f4e7d4", fontsize=15.5,
-        family="DejaVu Sans", ha="left", va="center", zorder=10, path_effects=halo(4.5))
-ax.text(TX, H * 0.310, "RNN  ·  LSTM  ·  GRU  ·  Transformer", color=AMBAR_CLARO,
-        fontsize=12, family="DejaVu Sans", ha="left", va="center", zorder=10, path_effects=halo(4))
-ax.text(TX, H * 0.228, "el surco es la señal  ·  L = 86 / 258 / 775", color="#c9a87a",
-        fontsize=10.5, family="DejaVu Sans", ha="left", va="center", zorder=10, path_effects=halo(4))
 
+def halo(a):
+    return [pe.withStroke(linewidth=a, foreground=SOMBRA)]
+
+
+def tracking(texto, sep):
+    return sep.join(texto)
+
+
+# antetitulo
+ax.text(TX, H * 0.790, tracking("LABORATORIO 2 · OPCIÓN B", FINO), color=AMBAR,
+        fontsize=10.5, family=CUERPO, ha="left", va="center", zorder=10,
+        alpha=0.92, path_effects=halo(3.5))
+
+# titulo
+# El titulo va sin tracking: Franklin Gothic en versales a 55 pt ya tiene
+# suficiente presencia, y el font carece del espacio de pelo que haria falta.
+ax.text(TX, H * 0.665, "GROOVECAST", color=CREMA, fontsize=55,
+        family=DISPLAY, ha="left", va="center", zorder=10, path_effects=halo(7))
+
+ax.plot([TX, TX + 196], [H * 0.545, H * 0.545], color=AMBAR, lw=2.4, alpha=0.95,
+        zorder=10, solid_capstyle="butt",
+        path_effects=[pe.withStroke(linewidth=5, foreground=SOMBRA)])
+
+# bajada
+ax.text(TX, H * 0.462, "Pronóstico de la envolvente de energía", color="#f6ebda",
+        fontsize=16, family=CUERPO, ha="left", va="center", zorder=10,
+        path_effects=halo(4.5))
+ax.text(TX, H * 0.384, "en una grabación de jazz fusion", color="#f6ebda",
+        fontsize=16, family=CUERPO, ha="left", va="center", zorder=10,
+        path_effects=halo(4.5))
+
+# arquitecturas
+ax.text(TX, H * 0.278, tracking("RNN · LSTM · GRU · TRANSFORMER", FINO),
+        color=AMBAR_CLARO, fontsize=11, family=CUERPO, ha="left", va="center",
+        zorder=10, alpha=0.95, path_effects=halo(3.5))
+
+# cifras, en monoespaciada
+ax.text(TX, H * 0.196, "L = 86 / 258 / 775   ·   H = 86   ·   14 min", color="#b8976c",
+        fontsize=10, family=MONO, ha="left", va="center", zorder=10,
+        path_effects=halo(3.5))
 # --- grano, viñeta y barrido -------------------------------------------------
 grano = rng.normal(0, 1, (H, W, 1)).repeat(3, axis=2)
 grano = (grano - grano.min()) / (grano.max() - grano.min())
