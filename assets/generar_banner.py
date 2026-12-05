@@ -1,50 +1,49 @@
 # -*- coding: utf-8 -*-
-"""Banner del repositorio: un vinilo cuyo surco es la envolvente real del track.
+"""Banner del repositorio: un pulpo baterista, en clave de poster de jazz.
 
-El nombre del proyecto ya pedia la metafora. "Groove" es el ritmo y es el surco
-del disco, asi que el surco ES la señal: una espiral de 34 vueltas ---34 compases
-de 86 pasos--- cuyo radio se modula con la energia RMS de "Menage A Trois"
-(John Russell). Donde la musica golpea, el surco se ensancha y se enciende.
+La referencia son los posters del Tokyo Jazz Club: fondo hueso, silueta plana
+en tinta, bermellon de acento y tipografia pesada en versales.
 
-Sobre esa espiral se marca en coral la cuña del horizonte: el compas que los
-modelos tienen que pronosticar. Todo lo que viene despues se apaga.
+El pulpo no es un adorno. Es la metafora del experimento central: ocho brazos
+que alcanzan hacia atras distancias distintas, igual que las arquitecturas
+sostienen ventanas de 86, 258 y 775 pasos. Tres tentaculos llevan rotulado
+cuanto pasado alcanzan.
 
-Paleta calida de vinilo con grano de pelicula, viñeta y lineas de barrido, en
-contraste con el banner indigo del Laboratorio 1.
+Y el parche del bombo lleva la envolvente de energia REAL de "Menage A Trois"
+(John Russell) dibujada en circulo: la señal que el laboratorio pronostica,
+puesta donde el pulpo golpea.
 
-Datos: envolvente_banner.csv (el unico .csv versionado), tomado del tramo de
-mayor dinamica del track. Si falta, se sintetiza una envolvente equivalente.
+Datos: envolvente_banner.csv, el unico .csv versionado. Si falta, se sintetiza.
 
-Salida: groovecast_banner.png (1200x627, formato de portada de LinkedIn).
+Salida: groovecast_banner.png (1200x627).
 """
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.collections import LineCollection
-from matplotlib.colors import LinearSegmentedColormap
-import matplotlib.patheffects as pe
+from matplotlib.patches import Circle, Ellipse, Rectangle, Polygon
+from matplotlib.textpath import TextPath
+from matplotlib.font_manager import FontProperties
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).parent))
+from pulpo import bezier, cinta, tentaculo, palillo, tambor, platillo
 
 W, H = 1200, 627
 DPI = 100
-SEED = 42
-COMPAS = 86
-VUELTAS = 34
+COMPAS, VUELTAS = 86, 34
 
-FONDO_HONDO = "#0d0805"
-FONDO_MEDIO = "#38210f"
-AMBAR = "#e8a33d"
-AMBAR_CLARO = "#f7d08a"
-CORAL = "#ef5f3c"
-CORAL_CLARO = "#ff9470"
-CREMA = "#fdf2e0"
-BRONCE = "#7d5c34"
+HUESO = "#F1E7D3"
+TINTA = "#17120F"
+BERMELLON = "#DC4A22"
+CREMA = "#F8F1E2"
+OCRE = "#E3B263"
 
-rng = np.random.default_rng(SEED)
+rng = np.random.default_rng(42)
+
 
 def _primera(*familias):
-    """La primera familia instalada; DejaVu Sans si no hay ninguna."""
     import matplotlib.font_manager as fm
     hay = {f.name for f in fm.fontManager.ttflist}
     for f in familias:
@@ -53,13 +52,20 @@ def _primera(*familias):
     return "DejaVu Sans"
 
 
-DISPLAY = _primera("Franklin Gothic Medium", "Segoe UI", "Arial")
+DISPLAY = _primera("Franklin Gothic Medium", "Impact", "Segoe UI", "Arial")
 CUERPO = _primera("Segoe UI", "Corbel", "Calibri", "Arial")
 MONO = _primera("Consolas", "DejaVu Sans Mono")
+FINO = "\u2009"
 
 
-# --- datos ------------------------------------------------------------------
-def cargar_envolvente() -> np.ndarray:
+def cuerpo_para_ancho(texto, familia, ancho_px, ref=100.0):
+    """Tamaño que hace que `texto` mida `ancho_px`. Las familias se resuelven
+    por cascada, asi que en otra maquina el ancho cambia: hay que medir."""
+    w = TextPath((0, 0), texto, prop=FontProperties(family=familia, size=ref)).get_extents().width
+    return ref * ancho_px / (w * DPI / 72.0)
+
+
+def cargar_envolvente():
     ruta = Path(__file__).with_name("envolvente_banner.csv")
     n = COMPAS * VUELTAS
     if ruta.exists():
@@ -69,177 +75,115 @@ def cargar_envolvente() -> np.ndarray:
             v = np.array([float(x[0]) for x in r])
         if len(v) >= n:
             return v[:n]
-    print("[INFO] sin csv: se sintetiza una envolvente equivalente.")
     t = np.arange(n)
-    golpe = np.abs(np.sin(np.pi * t / (COMPAS / 4))) ** 8
-    acento = 1 + 0.5 * (np.cos(2 * np.pi * t / COMPAS) > 0.7)
-    forma = 1 + 0.35 * np.sin(2 * np.pi * t / (6 * COMPAS))
-    return 0.11 * golpe * acento * forma + np.abs(rng.normal(0, 0.012, n))
+    return 0.11 * np.abs(np.sin(np.pi * t / (COMPAS / 4))) ** 8 + np.abs(rng.normal(0, .012, n))
 
 
 env = cargar_envolvente()
 env = (env - env.min()) / (env.max() - env.min() + 1e-12)
-N = len(env)
 
 fig = plt.figure(figsize=(W / DPI, H / DPI), dpi=DPI)
-ax = fig.add_axes([0, 0, 1, 1])
-ax.set_xlim(0, W); ax.set_ylim(0, H); ax.axis("off")
+ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, W); ax.set_ylim(0, H); ax.axis("off")
+ax.add_patch(Rectangle((0, 0), W, H, facecolor=HUESO, edgecolor="none", zorder=0))
 
-CX, CY = W * 0.275, H * 0.50
-yy, xx = np.mgrid[0:H, 0:W]
-dist = np.sqrt(((xx - CX) / W) ** 2 + ((yy - CY) / H) ** 2)
+# ============================ LA BATERIA ====================================
+BX = W * 0.300                       # eje del kit
+platillo(ax, BX - 222, 344, 84, TINTA, zorder=3, inclinacion=-10)
+# El platillo derecho se mantiene a la izquierda de TX: si invade el bloque
+# de texto, la pieza deja de tener dos zonas y pasa a ser un amontonamiento.
+platillo(ax, BX + 172, 372, 66, BERMELLON, zorder=3, inclinacion=8)
+tambor(ax, BX - 150, 196, 128, 92, TINTA, OCRE, zorder=4)
+tambor(ax, BX + 158, 206, 112, 80, TINTA, OCRE, zorder=4)
 
-# --- fondo ------------------------------------------------------------------
-campo = np.clip(1 - dist / 0.80, 0, 1) ** 1.5
-c0 = np.array(matplotlib.colors.to_rgb(FONDO_HONDO))
-c1 = np.array(matplotlib.colors.to_rgb(FONDO_MEDIO))
-ax.imshow(c0[None, None, :] + campo[..., None] * (c1 - c0)[None, None, :],
-          extent=[0, W, 0, H], origin="lower", zorder=0, interpolation="bilinear")
+# bombo: el parche lleva la envolvente real en circulo
+BOMBO_C, BOMBO_R = (BX, 150), 118
+ax.add_patch(Circle(BOMBO_C, BOMBO_R, facecolor=TINTA, edgecolor="none", zorder=5))
+ax.add_patch(Circle(BOMBO_C, BOMBO_R * 0.84, facecolor=CREMA, edgecolor="none", zorder=6))
+ang = np.linspace(0, 2 * np.pi, len(env), endpoint=False) - np.pi / 2
+r_in = BOMBO_R * 0.30
+rr = r_in + env * (BOMBO_R * 0.50)
+for i in range(0, len(env), 3):
+    x0 = BOMBO_C[0] + r_in * np.cos(ang[i]); y0 = BOMBO_C[1] + r_in * np.sin(ang[i])
+    x1 = BOMBO_C[0] + rr[i] * np.cos(ang[i]); y1 = BOMBO_C[1] + rr[i] * np.sin(ang[i])
+    ax.plot([x0, x1], [y0, y1], color=BERMELLON if env[i] > 0.42 else TINTA,
+            lw=1.5, alpha=0.95, zorder=7, solid_capstyle="butt")
+ax.add_patch(Circle(BOMBO_C, r_in * 0.55, facecolor=TINTA, edgecolor="none", zorder=8))
 
-# --- cuerpo del disco: un circulo oscuro bajo el surco ----------------------
-R_EXT, R_INT = H * 0.455, H * 0.145
-ax.add_patch(plt.Circle((CX, CY), R_EXT * 1.045, facecolor="#120b06",
-                        edgecolor="#2a1a0e", lw=1.6, zorder=1))
+# ============================ EL PULPO ======================================
+PX, PY = BX, 436                     # centro del manto
+# tentaculos: cuatro hacia la bateria, cuatro al aire con palillos
+T = [
+    # (p0, c1, c2, p3, grosor, suckers)
+    ((PX - 52, PY - 40), (PX - 190, PY - 10), (PX - 268, PY - 120), (PX - 232, PY - 215), 36, True),
+    ((PX - 30, PY - 56), (PX - 108, PY - 150), (PX - 66, PY - 236), (PX - 148, PY - 282), 34, True),
+    ((PX + 30, PY - 56), (PX + 112, PY - 152), (PX + 78, PY - 240), (PX + 168, PY - 276), 34, True),
+    ((PX + 52, PY - 40), (PX + 196, PY - 14), (PX + 262, PY - 118), (PX + 226, PY - 206), 36, True),
+    ((PX - 62, PY - 6), (PX - 170, PY + 54), (PX - 132, PY + 142), (PX - 226, PY + 118), 30, False),
+    ((PX + 62, PY - 6), (PX + 168, PY + 58), (PX + 132, PY + 146), (PX + 222, PY + 114), 30, False),
+    ((PX - 40, PY - 48), (PX - 96, PY - 108), (PX - 40, PY - 150), (PX - 16, PY - 212), 26, True),
+    ((PX + 40, PY - 48), (PX + 98, PY - 110), (PX + 44, PY - 152), (PX + 22, PY - 208), 26, True),
+]
+for p0, c1, c2, p3, w, su in T:
+    tentaculo(ax, p0, c1, c2, p3, w, TINTA, zorder=9, suckers=su, color_sucker=HUESO)
 
-# --- el surco: espiral con el radio modulado por la energia -----------------
-t = np.linspace(0, VUELTAS, N)
-ang = 2 * np.pi * t - np.pi / 2
-r_base = R_EXT - (R_EXT - R_INT) * (t / VUELTAS)
-paso = (R_EXT - R_INT) / VUELTAS
-r = r_base + (env - 0.5) * paso * 0.82          # el surco se ensancha al golpear
-sx = CX + r * np.cos(ang)
-sy = CY + r * np.sin(ang)
+# palillos en los dos tentaculos levantados
+# Los palillos arrancan en la punta de los brazos levantados. El angulo y el
+# largo estan elegidos para que la punta quede dentro del cuadro: un palillo
+# cortado por el borde lee como error de encuadre.
+palillo(ax, PX - 226, PY + 118, 26, 96, BERMELLON)
+palillo(ax, PX + 222, PY + 114, 154, 96, BERMELLON)
 
-segs = np.stack([np.column_stack([sx[:-1], sy[:-1]]),
-                 np.column_stack([sx[1:], sy[1:]])], axis=1)
-cmap = LinearSegmentedColormap.from_list(
-    "vinilo", ["#4a3venue" if False else "#4a3a22", BRONCE, AMBAR, AMBAR_CLARO, CREMA])
-e = env[:-1]
-# el horizonte: la ultima vuelta y media se marca en coral
-I_H = int(N * 0.955)
-colores = cmap(np.clip(e * 1.15, 0, 1))
-colores[I_H:] = matplotlib.colors.to_rgba(CORAL_CLARO)
-alfas = 0.30 + 0.70 * e
-alfas[I_H:] = 0.98
-colores[:, 3] = alfas
+# manto y cabeza
+ax.add_patch(Ellipse((PX, PY + 18), 186, 212, facecolor=TINTA, edgecolor="none", zorder=10))
+ax.add_patch(Ellipse((PX, PY - 34), 196, 128, facecolor=TINTA, edgecolor="none", zorder=10))
+for s in (-1, 1):
+    ax.add_patch(Ellipse((PX + s * 42, PY - 16), 34, 46, angle=s * 10,
+                         facecolor=OCRE, edgecolor="none", zorder=11))
+    ax.add_patch(Ellipse((PX + s * 42, PY - 18), 13, 30, angle=s * 10,
+                         facecolor=TINTA, edgecolor="none", zorder=12))
 
-ax.add_collection(LineCollection(segs, colors=colores, linewidths=0.8 + 1.7 * e,
-                                 capstyle="round", zorder=3))
-# halo tenue del surco, para el brillo
-ax.add_collection(LineCollection(segs, colors=colores, linewidths=(0.8 + 1.7 * e) * 3.4,
-                                 alpha=0.045, capstyle="round", zorder=2))
+# ============================ TIPOGRAFIA ====================================
+TX, MD = W * 0.515, 56
+ax.text(TX, H * 0.845, FINO.join("LABORATORIO 2 · OPCIÓN B · GRUPO 6"), color=TINTA,
+        fontsize=11, family=CUERPO, ha="left", va="center", zorder=15, alpha=0.75)
 
-# --- etiqueta central del disco ---------------------------------------------
-for rr, al, tono in [(R_INT * 1.5, 0.05, AMBAR), (R_INT * 1.22, 0.10, AMBAR)]:
-    ax.add_patch(plt.Circle((CX, CY), rr, facecolor=tono, alpha=al,
-                            edgecolor="none", zorder=4))
-ax.add_patch(plt.Circle((CX, CY), R_INT * 0.95, facecolor="#c9832c",
-                        edgecolor="#f0b460", lw=1.2, zorder=5))
-ax.add_patch(plt.Circle((CX, CY), R_INT * 0.95, facecolor="#120b06",
-                        alpha=0.18, edgecolor="none", zorder=5))
-ax.add_patch(plt.Circle((CX, CY), 5.5, facecolor="#0d0805", edgecolor="none", zorder=7))
-ax.text(CX, CY + R_INT * 0.42, "43 Hz", color="#33200c", fontsize=10,
-        family=MONO, ha="center", va="center", zorder=6, alpha=0.82)
-ax.text(CX, CY - R_INT * 0.46, "36 517 pasos", color="#33200c", fontsize=8.5,
-        family=MONO, ha="center", va="center", zorder=6, alpha=0.72)
+TITULO = "GROOVECAST"
+ax.text(TX, H * 0.715, TITULO, color=BERMELLON,
+        fontsize=cuerpo_para_ancho(TITULO, DISPLAY, W - MD - TX),
+        family=DISPLAY, ha="left", va="center", zorder=15)
 
-# --- destello especular: la luz resbalando sobre el vinilo ------------------
-luz = np.exp(-(((xx - (CX - R_EXT * 0.42)) * 0.9 + (yy - (CY + R_EXT * 0.52)) * 1.5) ** 2)
-             / (2 * (R_EXT * 0.52) ** 2))
-dentro = (((xx - CX) ** 2 + (yy - CY) ** 2) < (R_EXT * 1.045) ** 2).astype(float)
-brillo = np.zeros((H, W, 4))
-brillo[..., 0], brillo[..., 1], brillo[..., 2] = 1.0, 0.88, 0.70
-brillo[..., 3] = luz * dentro * 0.13
-ax.imshow(brillo, extent=[0, W, 0, H], origin="lower", zorder=6,
-          interpolation="bilinear")
+ax.add_patch(Rectangle((TX, H * 0.598), W - MD - TX, 5, facecolor=TINTA,
+                       edgecolor="none", zorder=15))
 
-# --- polvo ambar alrededor ---------------------------------------------------
-n_p = 260
-rad = R_EXT * (1.05 + np.abs(rng.normal(0, 0.55, n_p)))
-a_p = rng.uniform(0, 2 * np.pi, n_p)
-for x, y_, s in zip(CX + rad * np.cos(a_p), CY + rad * np.sin(a_p),
-                    rng.uniform(1.0, 3.0, n_p)):
-    if -30 < x < W + 30 and -30 < y_ < H + 30:
-        ax.add_patch(plt.Circle((x, y_), s, facecolor=rng.choice([AMBAR, CORAL, CREMA]),
-                                alpha=rng.uniform(0.10, 0.42), edgecolor="none", zorder=2))
+ax.text(TX, H * 0.520, "Pronóstico de la envolvente de energía", color=TINTA,
+        fontsize=17, family=CUERPO, ha="left", va="center", zorder=15)
+ax.text(TX, H * 0.448, "en una grabación de jazz fusion", color=TINTA,
+        fontsize=17, family=CUERPO, ha="left", va="center", zorder=15, alpha=0.70)
 
-# --- velo bajo el texto ------------------------------------------------------
-rampa = np.clip((xx / W - 0.44) / 0.30, 0, 1) ** 1.15
-velo = np.zeros((H, W, 4))
-velo[..., 0], velo[..., 1], velo[..., 2] = 0.051, 0.031, 0.018
-velo[..., 3] = rampa * 0.88
-ax.imshow(velo, extent=[0, W, 0, H], origin="lower", zorder=8, interpolation="bilinear")
+ax.text(TX, H * 0.340, FINO.join("RNN · LSTM · GRU · TRANSFORMER"), color=BERMELLON,
+        fontsize=11.5, family=CUERPO, ha="left", va="center", zorder=15)
 
-# --- texto ---------------------------------------------------------------
-# Tipografia en clave Blue Note: Franklin Gothic ---lo mas cercano a la News
-# Gothic que Reid Miles uso en las portadas del sello--- para el titulo en
-# versales, Segoe UI para el texto corrido y Consolas para la linea de datos.
-# El contraste entre la gotica de display y la monoespaciada es deliberado:
-# separa el nombre del proyecto de las cifras que lo describen.
-#
-# matplotlib no tiene letter-spacing, asi que el tracking se consigue
-# intercalando espacios finos (U+2009) o de pelo (U+200A) entre caracteres.
-TX = W * 0.575
-SOMBRA = "#0b0603"
-FINO = " "   # Franklin Gothic no trae el de pelo (U+200A): solo este
+# los tres largos de ventana, como las tres distancias que alcanza el pulpo
+for i, (etq, val) in enumerate([("corto", "86"), ("medio", "258"), ("largo", "775")]):
+    x = TX + i * 132
+    ax.add_patch(Rectangle((x, H * 0.175), 112, 70, facecolor=TINTA,
+                           edgecolor="none", zorder=15))
+    ax.text(x + 56, H * 0.232, FINO.join(etq.upper()), color=OCRE, fontsize=8.5,
+            family=CUERPO, ha="center", va="center", zorder=16)
+    ax.text(x + 56, H * 0.199, val, color=CREMA, fontsize=20,
+            family=DISPLAY, ha="center", va="center", zorder=16)
+ax.text(TX + 3 * 132 + 8, H * 0.210, "pasos de\nventana", color=TINTA, fontsize=10,
+        family=CUERPO, ha="left", va="center", zorder=15, linespacing=1.5, alpha=0.75)
 
-
-def halo(a):
-    return [pe.withStroke(linewidth=a, foreground=SOMBRA)]
-
-
-def tracking(texto, sep):
-    return sep.join(texto)
-
-
-# antetitulo
-ax.text(TX, H * 0.790, tracking("LABORATORIO 2 · OPCIÓN B", FINO), color=AMBAR,
-        fontsize=10.5, family=CUERPO, ha="left", va="center", zorder=10,
-        alpha=0.92, path_effects=halo(3.5))
-
-# titulo
-# El titulo va sin tracking: Franklin Gothic en versales a 55 pt ya tiene
-# suficiente presencia, y el font carece del espacio de pelo que haria falta.
-ax.text(TX, H * 0.665, "GROOVECAST", color=CREMA, fontsize=55,
-        family=DISPLAY, ha="left", va="center", zorder=10, path_effects=halo(7))
-
-ax.plot([TX, TX + 196], [H * 0.545, H * 0.545], color=AMBAR, lw=2.4, alpha=0.95,
-        zorder=10, solid_capstyle="butt",
-        path_effects=[pe.withStroke(linewidth=5, foreground=SOMBRA)])
-
-# bajada
-ax.text(TX, H * 0.462, "Pronóstico de la envolvente de energía", color="#f6ebda",
-        fontsize=16, family=CUERPO, ha="left", va="center", zorder=10,
-        path_effects=halo(4.5))
-ax.text(TX, H * 0.384, "en una grabación de jazz fusion", color="#f6ebda",
-        fontsize=16, family=CUERPO, ha="left", va="center", zorder=10,
-        path_effects=halo(4.5))
-
-# arquitecturas
-ax.text(TX, H * 0.278, tracking("RNN · LSTM · GRU · TRANSFORMER", FINO),
-        color=AMBAR_CLARO, fontsize=11, family=CUERPO, ha="left", va="center",
-        zorder=10, alpha=0.95, path_effects=halo(3.5))
-
-# cifras, en monoespaciada
-ax.text(TX, H * 0.196, "L = 86 / 258 / 775   ·   H = 86   ·   14 min", color="#b8976c",
-        fontsize=10, family=MONO, ha="left", va="center", zorder=10,
-        path_effects=halo(3.5))
-# --- grano, viñeta y barrido -------------------------------------------------
-grano = rng.normal(0, 1, (H, W, 1)).repeat(3, axis=2)
-grano = (grano - grano.min()) / (grano.max() - grano.min())
-ax.imshow(grano, extent=[0, W, 0, H], origin="lower", alpha=0.050, zorder=11,
-          interpolation="nearest")
-negro = np.zeros((H, W, 4)); negro[..., 3] = np.clip(dist / 0.95, 0, 1) ** 2.0 * 0.42
-ax.imshow(negro, extent=[0, W, 0, H], origin="lower", zorder=12, interpolation="bilinear")
-barrido = np.zeros((H, W, 4)); barrido[::3, :, 3] = 0.030
-ax.imshow(barrido, extent=[0, W, 0, H], origin="lower", zorder=13, interpolation="nearest")
+ax.add_patch(Rectangle((0, 0), W, H * 0.072, facecolor=TINTA, edgecolor="none", zorder=15))
+ax.text(56, H * 0.036, "36 517 pasos  ·  43 Hz  ·  H = 86", color=OCRE,
+        fontsize=10, family=MONO, ha="left", va="center", zorder=16)
+ax.text(W - MD, H * 0.036, "Menage A Trois · John Russell · CC · MTG-Jamendo",
+        color=OCRE, fontsize=10, family=MONO, ha="right", va="center", zorder=16, alpha=0.75)
 
 SALIDA = Path(__file__).with_name("groovecast_banner.png")
-fig.savefig(SALIDA, dpi=DPI, facecolor=FONDO_HONDO, pad_inches=0)
+fig.savefig(SALIDA, dpi=DPI, facecolor=HUESO, pad_inches=0)
 plt.close(fig)
-
 from PIL import Image
-im = Image.open(SALIDA).convert("RGB")
-im.quantize(colors=256, method=Image.Quantize.MEDIANCUT,
-            dither=Image.Dither.FLOYDSTEINBERG).save(SALIDA, optimize=True)
+Image.open(SALIDA).convert("RGB").quantize(colors=96).save(SALIDA, optimize=True)
 print(f"banner generado: {SALIDA}  ({SALIDA.stat().st_size/1024:.0f} KB)")
