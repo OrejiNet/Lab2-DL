@@ -1,0 +1,62 @@
+# ---- Audio de terceros (nunca versionar) ----
+# Las 17 pistas son Creative Commons de Jamendo: 145 MB que no nos corresponde
+# redistribuir. 01_descargar_audio.py las vuelve a bajar desde la fuente.
+audio/**
+!audio/.gitkeep
+
+# ---- Series extraidas (se regeneran con 02_extraer_serie.py) ----
+datos/**
+!datos/.gitkeep
+*.csv
+*.tsv
+# Excepcion: el fragmento de envolvente que usa el banner (18 KB). Sin el,
+# assets/generar_banner.py no es reproducible por quien clone el repositorio.
+!assets/envolvente_banner.csv
+*.parquet
+*.feather
+
+# ---- Pesos y checkpoints ----
+checkpoints/**
+!checkpoints/.gitkeep
+*.pt
+*.pth
+*.ckpt
+
+# ---- Reportes generados ----
+reports/figures/**
+!reports/figures/.gitkeep
+reports/tables/**
+!reports/tables/.gitkeep
+
+# ---- Comprimidos y binarios sueltos ----
+*.zip
+*.gz
+*.7z
+*.mp3
+*.wav
+*.flac
+
+# ---- Auxiliares de LaTeX (el .tex y el .pdf si se versionan) ----
+*.aux
+*.toc
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+docs/informe/*.log
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# ---- SO / editores ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

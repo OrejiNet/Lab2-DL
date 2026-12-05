@@ -1,0 +1,22 @@
+# Lab 2 - Opcion B. Python 3.12.
+#
+# torch: instalar la rueda con CUDA, NO la de PyPI (que es la de CPU):
+#   pip install torch==2.9.1+cu128 --index-url https://download.pytorch.org/whl/cu128
+torch==2.9.1
+
+numpy==2.2.6
+pandas==2.2.3
+scikit-learn==1.7.2
+statsmodels==0.15.0
+matplotlib==3.8.4
+
+# Extraccion de descriptores de audio
+librosa==0.11.0
+soundfile==0.13.1
+
+# Banner del repositorio
+pillow
+
+# Opcional: reporte de comparacion entre periodos del EDA. Sus versiones
+# actuales piden numpy<2.4; el notebook informa y continua si no esta.
+# ydata-profiling
