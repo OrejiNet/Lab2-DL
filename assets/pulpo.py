@@ -138,3 +138,70 @@ def texto_tracking(ax, x, y, texto, size, familia, color, tracking=0.0,
                     ha="left", va="center", **kw)
         cursor += a + tracking
     return total
+
+
+# ---------------------------------------------------------------------------
+# Diagrama de la red recurrente desplegada
+# ---------------------------------------------------------------------------
+def flecha(ax, p0, p1, color, lw=1.8, cabeza=6.0, zorder=14, discontinua=False):
+    """Flecha recta con punta triangular, en el mismo registro plano del resto."""
+    import numpy as np
+    p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
+    d = p1 - p0
+    largo = np.hypot(*d)
+    if largo < 1e-6:
+        return
+    u = d / largo
+    n = np.array([-u[1], u[0]])
+    base = p1 - u * cabeza
+    ax.plot([p0[0], base[0]], [p0[1], base[1]], color=color, lw=lw, zorder=zorder,
+            solid_capstyle="butt", linestyle=(0, (3, 2.4)) if discontinua else "-")
+    ax.add_patch(Polygon([p1, base + n * cabeza * 0.52, base - n * cabeza * 0.52],
+                         closed=True, facecolor=color, edgecolor="none", zorder=zorder))
+
+
+def red_desplegada(ax, x0, y_h, paso, n_ctx, n_pred, r, tinta, relleno, acento,
+                   fuente, zorder=14, dy_x=40, dy_o=44):
+    """Cadena recurrente desplegada: x -> h -> h -> ... -> o.
+
+    Los `n_ctx` primeros estados son la ventana de contexto y los `n_pred`
+    ultimos, el horizonte. Es el mismo esquema del diagrama canonico de RNN
+    (U de la entrada al estado, W entre estados, V del estado a la salida),
+    reducido a lo que se lee a este tamaño.
+    """
+    centros = [(x0 + i * paso, y_h) for i in range(n_ctx + n_pred)]
+
+    # W: recurrencia entre estados
+    for (xa, ya), (xb, yb) in zip(centros, centros[1:]):
+        flecha(ax, (xa + r + 3, ya), (xb - r - 3, yb), tinta, zorder=zorder)
+
+    # entrada del pasado lejano, en discontinua: la serie sigue antes del corte
+    flecha(ax, (x0 - paso * 0.62, y_h), (x0 - r - 3, y_h), tinta, zorder=zorder,
+           discontinua=True)
+
+    for i, (cx, cy) in enumerate(centros):
+        es_pred = i >= n_ctx
+        if not es_pred:
+            # x: entrada observada
+            ax.add_patch(Rectangle((cx - r * 0.62, cy - dy_x - r * 0.62),
+                                   r * 1.24, r * 1.24, facecolor=tinta,
+                                   edgecolor="none", zorder=zorder))
+            flecha(ax, (cx, cy - dy_x + r * 0.70), (cx, cy - r - 3), tinta,
+                   lw=1.5, cabeza=5.0, zorder=zorder)
+        else:
+            # o: salida pronosticada
+            ax.add_patch(Circle((cx, cy + dy_o), r * 0.68, facecolor=acento,
+                                edgecolor="none", zorder=zorder))
+            flecha(ax, (cx, cy + r + 3), (cx, cy + dy_o - r * 0.68 - 3), acento,
+                   lw=1.5, cabeza=5.0, zorder=zorder)
+        # h: estado oculto
+        ax.add_patch(Circle((cx, cy), r, facecolor=relleno if not es_pred else "#FFFFFF",
+                            edgecolor=tinta if not es_pred else acento,
+                            lw=2.0, zorder=zorder + 1))
+    return centros
+
+
+def llave(ax, x0, x1, y, alto, color, lw=1.6, zorder=14):
+    """Llave horizontal que abraza un tramo del diagrama."""
+    ax.plot([x0, x0, x1, x1], [y + alto, y, y, y + alto], color=color, lw=lw,
+            solid_capstyle="butt", solid_joinstyle="miter", zorder=zorder)

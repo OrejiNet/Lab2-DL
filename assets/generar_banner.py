@@ -29,7 +29,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).parent))
 from pulpo import (bezier, cinta, tentaculo, palillo, tambor, platillo,
-                   texto_tracking)
+                   texto_tracking, red_desplegada, llave, flecha)
 
 W, H = 1200, 627
 DPI = 100
@@ -153,37 +153,57 @@ ANCHO = W - MD - TX
 TITULO = "GROOVECAST"
 TRACK_TIT = 3.0
 cuerpo_tit = cuerpo_para_ancho(TITULO, DISPLAY, ANCHO - TRACK_TIT * (len(TITULO) - 1))
-texto_tracking(ax, TX, H * 0.760, TITULO, cuerpo_tit, DISPLAY, BERMELLON,
+texto_tracking(ax, TX, H * 0.775, TITULO, cuerpo_tit, DISPLAY, BERMELLON,
                tracking=TRACK_TIT, dpi=DPI, zorder=15)
 
-ax.add_patch(Rectangle((TX, H * 0.638), ANCHO, 6, facecolor=TINTA,
+ax.add_patch(Rectangle((TX, H * 0.655), ANCHO, 6, facecolor=TINTA,
                        edgecolor="none", zorder=15))
 
-texto_tracking(ax, TX, H * 0.558, "PRONÓSTICO DE LA ENVOLVENTE DE ENERGÍA", 15.5,
+texto_tracking(ax, TX, H * 0.578, "PRONÓSTICO DE LA ENVOLVENTE DE ENERGÍA", 15.5,
                CUERPO, TINTA, tracking=1.5, dpi=DPI, zorder=15)
-texto_tracking(ax, TX, H * 0.482, "EN UNA GRABACIÓN DE JAZZ FUSION", 15.5,
+texto_tracking(ax, TX, H * 0.504, "EN UNA GRABACIÓN DE JAZZ FUSION", 15.5,
                CUERPO, TINTA, tracking=1.5, dpi=DPI, zorder=15, alpha=0.62)
 
-texto_tracking(ax, TX, H * 0.378, "RNN · LSTM · GRU · TRANSFORMER", 12.5,
+texto_tracking(ax, TX, H * 0.448, "RNN · LSTM · GRU · TRANSFORMER", 12.5,
                CUERPO, BERMELLON, tracking=2.4, dpi=DPI, zorder=15)
 
-# los tres largos de ventana: las tres distancias que alcanza el pulpo
-for i, (etq, val) in enumerate([("CORTO", "86"), ("MEDIO", "258"), ("LARGO", "775")]):
-    x = TX + i * 136
-    ax.add_patch(Rectangle((x, H * 0.168), 116, 76, facecolor=TINTA,
-                           edgecolor="none", zorder=15))
-    texto_tracking(ax, x + 58, H * 0.228, etq, 9, CUERPO, OCRE,
-                   tracking=2.0, dpi=DPI, ha="center", zorder=16)
-    ax.text(x + 58, H * 0.194, val, color=CREMA, fontsize=23, family=DISPLAY,
-            ha="center", va="center", zorder=16)
-texto_tracking(ax, TX + 3 * 136 + 10, H * 0.221, "PASOS DE", 9.5, CUERPO, TINTA,
-               tracking=1.6, dpi=DPI, zorder=15, alpha=0.70)
-texto_tracking(ax, TX + 3 * 136 + 10, H * 0.192, "VENTANA", 9.5, CUERPO, TINTA,
-               tracking=1.6, dpi=DPI, zorder=15, alpha=0.70)
+# --- el metodo: la red recurrente desplegada --------------------------------
+# Reemplaza a tres cajas con los largos de ventana que quedaban sueltas en la
+# maqueta: no se relacionaban con nada. Colgadas de la cadena, en cambio,
+# dicen lo que son: cuantos pasos hacia atras alcanza cada ventana.
+N_CTX, N_PRED = 6, 2
+R_NODO, PASO = 13.5, 56
+X0_RED = TX + 30
+Y_H = 170.0      # medido en pixeles: el diagrama tiene que caber
+                 # entre la barra del pie (y=45) y la linea de modelos
+centros = red_desplegada(ax, X0_RED, Y_H, PASO, N_CTX, N_PRED, R_NODO,
+                         TINTA, OCRE, BERMELLON, CUERPO, zorder=14)
 
-# cifras de la serie, justo bajo las cajas de ventana
-ax.text(TX, H * 0.112, "36 517 pasos  ·  43 Hz  ·  horizonte 86", color=TINTA,
-        fontsize=9.5, family=MONO, ha="left", va="center", zorder=15, alpha=0.60)
+# llave bajo la ventana de contexto
+x_ini = centros[0][0] - R_NODO - 6
+x_fin = centros[N_CTX - 1][0] + R_NODO + 6
+llave(ax, x_ini, x_fin, Y_H - 64, 8, TINTA, zorder=15)
+texto_tracking(ax, (x_ini + x_fin) / 2, Y_H - 80, "VENTANA L", 9.5, CUERPO, TINTA,
+               tracking=2.0, dpi=DPI, ha="center", zorder=15)
+texto_tracking(ax, (x_ini + x_fin) / 2, Y_H - 101, "86 · 258 · 775 PASOS", 11,
+               CUERPO, TINTA, tracking=1.4, dpi=DPI, ha="center", zorder=15)
+
+# llave sobre el horizonte
+xp_ini = centros[N_CTX][0] - R_NODO - 6
+xp_fin = centros[-1][0] + R_NODO + 6
+llave(ax, xp_ini, xp_fin, Y_H + 74, -8, BERMELLON, zorder=15)
+texto_tracking(ax, (xp_ini + xp_fin) / 2, Y_H + 91, "H = 86", 10.5, CUERPO,
+               BERMELLON, tracking=1.6, dpi=DPI, ha="center", zorder=15)
+
+# rotulos del esquema canonico
+ax.text(centros[0][0] - PASO * 0.34, Y_H + 13, "W", color=TINTA, fontsize=9,
+        family=CUERPO, ha="center", va="center", zorder=15, style="italic")
+ax.text(centros[0][0] - 14, Y_H - 26, "U", color=TINTA, fontsize=9, family=CUERPO,
+        ha="center", va="center", zorder=15, style="italic")
+ax.text(centros[-1][0] + 15, Y_H + 27, "V", color=BERMELLON, fontsize=9,
+        family=CUERPO, ha="center", va="center", zorder=15, style="italic")
+ax.text(W - MD, H * 0.098, "36 517 pasos · 43 Hz", color=TINTA, fontsize=9.5,
+        family=MONO, ha="right", va="center", zorder=15, alpha=0.55)
 
 # pie: la firma a la izquierda, el credito de la pista a la derecha
 ax.add_patch(Rectangle((0, 0), W, H * 0.072, facecolor=TINTA, edgecolor="none", zorder=15))
