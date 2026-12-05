@@ -167,40 +167,111 @@ DOI: [10.1145/319463.319472](https://doi.org/10.1145/319463.319472)
 
 ---
 
-## 6. Jazz y aprendizaje profundo
+## 6. Redes neuronales aplicadas a jazz
 
-**[14]** ✓ Friberg, A. y Sundström, A. (2002). *Swing Ratios and Ensemble Timing in Jazz
+La bibliografía de jazz computacional se reparte en tres ramas, y **ninguna pronostica
+envolventes de energía**. Se citan porque delimitan el dominio y porque dos de ellas
+sostienen decisiones concretas de este trabajo.
+
+### 6.1 Lo más cercano a este trabajo
+
+**[14]** ✓ Gillick, J., Roberts, A., Engel, J., Eck, D. y Bamman, D. (2019). *Learning to
+Groove with Inverse Sequence Transformations*. **ICML 2019**, PMLR 97, 2269–2279.
+Preprint: [arXiv:1905.06118](https://arxiv.org/abs/1905.06118) ·
+[magenta.tensorflow.org/groovae](https://magenta.tensorflow.org/groovae)
+
+> **La referencia más cercana que existe a lo que hacemos.** Define el *groove* como la
+> combinación de **microtiming y velocity** —es decir, desviaciones de la grilla más
+> intensidad de cada golpe— y entrena modelos (GrooVAE) para generarlo a partir de una
+> partitura cuantizada, o al revés. El Groove MIDI Dataset que publican son 13,6 horas y
+> 1.150 archivos de batería humana.
+>
+> La conexión es directa: su *velocity* es, en el dominio simbólico, lo que nuestra
+> envolvente `rms` es en el dominio del audio. La diferencia es que ellos **generan** sobre
+> eventos discretos de batería y nosotros **pronosticamos** una señal continua de audio.
+>
+> *Se usa en:* justificación de que la envolvente de energía es un objeto de estudio
+> legítimo y no una variable de conveniencia; discusión del marco teórico.
+
+**[15]** ✓ Friberg, A. y Sundström, A. (2002). *Swing Ratios and Ensemble Timing in Jazz
 Performance: Evidence for a Common Rhythmic Pattern*. **Music Perception 19**(3), 333–349.
 
-> Mide empíricamente la proporción de *swing* en el patrón de ride de bateristas de jazz: la
-> corchea larga dura hasta el doble que la corta, acercándose a un tresillo.
+> Mide empíricamente la proporción de *swing* en el patrón de ride de bateristas: la
+> corchea larga llega a durar el doble que la corta, acercándose a un tresillo.
 >
-> *Se usa en:* interpretación de los picos de subdivisión de la ACF, que aparecen entre la
+> *Se usa en:* interpretación de los picos de subdivisión que aparecen en la ACF entre la
 > corchea recta y la swingueada. **Pendiente de confirmar con análisis de onsets antes de
 > afirmarlo en el informe.**
 
-**[15]** ✓ Hakimi, S., Bhonker, N. y El-Yaniv, R. (2020). *BebopNet: Deep Neural Models for
+### 6.2 Por qué el seguimiento de pulso falla justo en jazz
+
+**[16]** ✓ Foscarin, F., Schlüter, J. y Widmer, G. (2024). *Beat This! Accurate Beat
+Tracking Without DBN Postprocessing*. **ISMIR 2024**, San Francisco.
+Preprint: [arXiv:2407.21658](https://arxiv.org/abs/2407.21658) ·
+código: [github.com/CPJKU/beat_this](https://github.com/CPJKU/beat_this)
+
+> Estado del arte en seguimiento de pulso con redes, eliminando el postprocesado bayesiano
+> que la mayoría de los sistemas arrastra. Los propios autores reconocen que el sistema
+> **sigue fallando en géneros difíciles y poco representados**, y que empeora en las
+> métricas de continuidad.
+>
+> **Esta es la justificación empírica del método de este trabajo.** La literatura coincide
+> en que el *timing* expresivo y el swing son el caso duro del seguimiento de pulso: el
+> dataset SMC, construido con música rítmicamente compleja, sigue dando F-measure baja aun
+> con redes modernas. Que `librosa.beat.beat_track` errara el compás de nuestra pista no
+> es un accidente, es el comportamiento esperado en jazz. Por eso el período se detecta
+> por suma armónica de la ACF y no se confía en el estimador de tempo.
+>
+> *Se usa en:* sección 2 del plan de trabajo (iteración 4 del criterio); `scripts/02` y `06`.
+
+### 6.3 El dominio: generación y transcripción de jazz con redes
+
+Ninguno de estos modelos se reproduce aquí. Sirven para situar el trabajo por contraste.
+
+**[17]** ✓ Hakimi, S., Bhonker, N. y El-Yaniv, R. (2020). *BebopNet: Deep Neural Models for
 Personalized Jazz Improvisations*. **ISMIR 2020**. Premio a la mejor investigación.
 [shunithaviv.github.io/bebopnet](https://shunithaviv.github.io/bebopnet)
 
-> Genera solos de bebop con un modelo de lenguaje sobre notas, aprendizaje de preferencias y
-> búsqueda en haz.
+> Genera solos de bebop sobre una progresión dada: modelo de lenguaje sobre notas,
+> aprendizaje de preferencias del usuario y búsqueda en haz.
 >
-> *Se usa en:* contexto del dominio. Sirve para delimitar por contraste: BebopNet genera
-> notas simbólicas, este trabajo pronostica una envolvente continua de audio.
+> *Contraste:* genera notas simbólicas; nosotros pronosticamos una envolvente continua.
 
-**[16]** ✓ Wu, S.-L. y Yang, Y.-H. (2020). *The Jazz Transformer on the Front Line:
-Exploring the Shortcomings of AI-composed Music through Quantitative Measures*. **ISMIR
-2020**. Preprint: [arXiv:2008.01307](https://arxiv.org/abs/2008.01307)
+**[18]** ✓ Wu, S.-L. y Yang, Y.-H. (2020). *The Jazz Transformer on the Front Line:
+Exploring the Shortcomings of AI-composed Music through Quantitative Measures*.
+**ISMIR 2020**. Preprint: [arXiv:2008.01307](https://arxiv.org/abs/2008.01307)
 
-> Entrena un Transformer-XL sobre *lead sheets* de jazz y, sobre todo, **mide
-> cuantitativamente en qué falla**, en vez de presentar solo ejemplos favorables.
+> Transformer-XL sobre *lead sheets* de jazz que, sobre todo, **mide cuantitativamente en
+> qué falla** en vez de mostrar solo los ejemplos que salieron bien.
 >
-> *Se usa en:* contexto del dominio; modelo de cómo reportar las limitaciones del propio
-> resultado en las conclusiones.
+> *Se usa en:* modelo de cómo reportar las limitaciones del propio resultado en las
+> conclusiones.
+
+**[19]** ✓ Riley, X. y Dixon, S. (2024). *Reconstructing the Charlie Parker Omnibook using
+an audio-to-score automatic transcription pipeline*. Queen Mary University of London.
+Preprint: [arXiv:2405.16687](https://arxiv.org/abs/2405.16687)
+
+> Reconstruye las partituras del Omnibook directamente del audio: separación de fuentes de
+> saxofón, transcripción a MIDI y conversión a partitura, todo con redes. Publican el
+> primer modelo libre de separación de saxofón.
+>
+> *Contraste:* el estado del arte en jazz con redes apunta a **recuperar la partitura**. Este
+> trabajo va en la dirección opuesta: no le interesa qué notas suenan, sino la forma de la
+> energía en el tiempo.
+
+**[20]** ✓ Pfleiderer, M., Frieler, K., Abeßer, J., Zaddach, W.-G. y Burkhart, B. (eds.)
+(2017). *Inside the Jazzomat: New Perspectives for Jazz Research*. Schott Campus (acceso
+abierto). [jazzomat.hfm-weimar.de](https://jazzomat.hfm-weimar.de/)
+
+> El proyecto Jazzomat y la **Weimar Jazz Database**: 456 transcripciones de solos
+> instrumentales con metadatos extensos, más la biblioteca MeloSpyLib. Es el corpus de
+> referencia de la investigación computacional sobre jazz.
+>
+> *Se usa en:* contexto. **Se evaluó y se descartó como dataset**: es simbólico y monofónico
+> (solos transcritos), no audio continuo, así que no sirve para pronosticar una envolvente
+> de energía. Se deja documentado para que el descarte conste.
 
 ---
-
 ## 7. Cómo citar la pista
 
 > Russell, J. (2016). *Menage A Trois* [grabación], del álbum *Neopolitan*. Jamendo.

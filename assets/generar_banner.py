@@ -1,218 +1,193 @@
 # -*- coding: utf-8 -*-
-"""Banner lo-fi del repositorio: la envolvente de energia y la ventana deslizante.
+"""Banner del repositorio: un vinilo cuyo surco es la envolvente real del track.
 
-La imagen muestra el objeto real del laboratorio en vez de una ilustracion: la
-envolvente de energia RMS de 21 compases de "Menage A Trois" (John Russell), con
-la ventana de contexto en ambar y el horizonte a pronosticar en coral. Las lineas
-verticales tenues marcan los compases de 86 pasos detectados en la ACF.
+El nombre del proyecto ya pedia la metafora. "Groove" es el ritmo y es el surco
+del disco, asi que el surco ES la señal: una espiral de 34 vueltas ---34 compases
+de 86 pasos--- cuyo radio se modula con la energia RMS de "Menage A Trois"
+(John Russell). Donde la musica golpea, el surco se ensancha y se enciende.
 
-Paleta calida de vinilo ---ambar, coral, sepia--- con grano de pelicula, vineta y
-lineas de barrido. Es la contraparte del banner indigo del Laboratorio 1.
+Sobre esa espiral se marca en coral la cuña del horizonte: el compas que los
+modelos tienen que pronosticar. Todo lo que viene despues se apaga.
 
-Los datos vienen de envolvente_banner.csv (18 KB, el unico .csv versionado), un
-fragmento desde el minuto 9,33 del track elegido por ser el de mayor dinamica.
-Si el archivo no esta, se sintetiza una envolvente con la misma estructura.
+Paleta calida de vinilo con grano de pelicula, viñeta y lineas de barrido, en
+contraste con el banner indigo del Laboratorio 1.
 
-Salida: groovecast_banner.png (1200x627, el formato de portada de LinkedIn).
+Datos: envolvente_banner.csv (el unico .csv versionado), tomado del tramo de
+mayor dinamica del track. Si falta, se sintetiza una envolvente equivalente.
+
+Salida: groovecast_banner.png (1200x627, formato de portada de LinkedIn).
 """
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import Rectangle
+from matplotlib.collections import LineCollection
+from matplotlib.colors import LinearSegmentedColormap
 import matplotlib.patheffects as pe
 from pathlib import Path
 
 W, H = 1200, 627
 DPI = 100
 SEED = 42
-COMPAS = 86                      # pasos, detectado por suma armonica de la ACF
-PASOS = 1806                     # 21 compases = 41,9 s
+COMPAS = 86
+VUELTAS = 34
 
-# --- paleta -----------------------------------------------------------------
-FONDO_HONDO = "#140d08"          # marron casi negro, esquinas
-FONDO_MEDIO = "#3a2414"          # sepia calido en el centro
-
-AMBAR = "#e8a33d"                # la ventana de contexto
-AMBAR_CLARO = "#f5c877"
-CORAL = "#e8593c"                # el horizonte a pronosticar
-CORAL_CLARO = "#f08a6e"
-HUMO = "#f0e3d0"
-BRONCE = "#8a6a3f"
+FONDO_HONDO = "#0d0805"
+FONDO_MEDIO = "#38210f"
+AMBAR = "#e8a33d"
+AMBAR_CLARO = "#f7d08a"
+CORAL = "#ef5f3c"
+CORAL_CLARO = "#ff9470"
+CREMA = "#fdf2e0"
+BRONCE = "#7d5c34"
 
 rng = np.random.default_rng(SEED)
 
-
+# --- datos ------------------------------------------------------------------
 def cargar_envolvente() -> np.ndarray:
-    """La envolvente real; si falta el csv, una sintetica con la misma forma."""
     ruta = Path(__file__).with_name("envolvente_banner.csv")
+    n = COMPAS * VUELTAS
     if ruta.exists():
         import csv
         with open(ruta, encoding="utf-8") as f:
-            r = csv.reader(f)
-            next(r)
-            return np.array([float(x[0]) for x in r])
-    print("[INFO] envolvente_banner.csv no esta: se sintetiza una equivalente.")
-    t = np.arange(PASOS)
-    pulso = COMPAS / 4
-    golpe = np.abs(np.sin(np.pi * t / pulso)) ** 8
+            r = csv.reader(f); next(r)
+            v = np.array([float(x[0]) for x in r])
+        if len(v) >= n:
+            return v[:n]
+    print("[INFO] sin csv: se sintetiza una envolvente equivalente.")
+    t = np.arange(n)
+    golpe = np.abs(np.sin(np.pi * t / (COMPAS / 4))) ** 8
     acento = 1 + 0.5 * (np.cos(2 * np.pi * t / COMPAS) > 0.7)
     forma = 1 + 0.35 * np.sin(2 * np.pi * t / (6 * COMPAS))
-    ruido = np.abs(rng.normal(0, 0.012, PASOS))
-    return 0.11 * golpe * acento * forma + ruido
+    return 0.11 * golpe * acento * forma + np.abs(rng.normal(0, 0.012, n))
 
 
-env = cargar_envolvente()[:PASOS]
-env = env / env.max()
+env = cargar_envolvente()
+env = (env - env.min()) / (env.max() - env.min() + 1e-12)
+N = len(env)
 
 fig = plt.figure(figsize=(W / DPI, H / DPI), dpi=DPI)
 ax = fig.add_axes([0, 0, 1, 1])
-ax.set_xlim(0, W)
-ax.set_ylim(0, H)
-ax.axis("off")
+ax.set_xlim(0, W); ax.set_ylim(0, H); ax.axis("off")
 
-# --- fondo: degradado radial calido hacia la izquierda ----------------------
-CX, CY = W * 0.26, H * 0.46
+CX, CY = W * 0.275, H * 0.50
 yy, xx = np.mgrid[0:H, 0:W]
 dist = np.sqrt(((xx - CX) / W) ** 2 + ((yy - CY) / H) ** 2)
-campo = np.clip(1 - dist / 0.88, 0, 1) ** 1.5
 
-c_hondo = np.array(matplotlib.colors.to_rgb(FONDO_HONDO))
-c_medio = np.array(matplotlib.colors.to_rgb(FONDO_MEDIO))
-fondo = c_hondo[None, None, :] + campo[..., None] * (c_medio - c_hondo)[None, None, :]
-ax.imshow(fondo, extent=[0, W, 0, H], origin="lower", zorder=0,
+# --- fondo ------------------------------------------------------------------
+campo = np.clip(1 - dist / 0.80, 0, 1) ** 1.5
+c0 = np.array(matplotlib.colors.to_rgb(FONDO_HONDO))
+c1 = np.array(matplotlib.colors.to_rgb(FONDO_MEDIO))
+ax.imshow(c0[None, None, :] + campo[..., None] * (c1 - c0)[None, None, :],
+          extent=[0, W, 0, H], origin="lower", zorder=0, interpolation="bilinear")
+
+# --- cuerpo del disco: un circulo oscuro bajo el surco ----------------------
+R_EXT, R_INT = H * 0.455, H * 0.145
+ax.add_patch(plt.Circle((CX, CY), R_EXT * 1.045, facecolor="#120b06",
+                        edgecolor="#2a1a0e", lw=1.6, zorder=1))
+
+# --- el surco: espiral con el radio modulado por la energia -----------------
+t = np.linspace(0, VUELTAS, N)
+ang = 2 * np.pi * t - np.pi / 2
+r_base = R_EXT - (R_EXT - R_INT) * (t / VUELTAS)
+paso = (R_EXT - R_INT) / VUELTAS
+r = r_base + (env - 0.5) * paso * 0.82          # el surco se ensancha al golpear
+sx = CX + r * np.cos(ang)
+sy = CY + r * np.sin(ang)
+
+segs = np.stack([np.column_stack([sx[:-1], sy[:-1]]),
+                 np.column_stack([sx[1:], sy[1:]])], axis=1)
+cmap = LinearSegmentedColormap.from_list(
+    "vinilo", ["#4a3venue" if False else "#4a3a22", BRONCE, AMBAR, AMBAR_CLARO, CREMA])
+e = env[:-1]
+# el horizonte: la ultima vuelta y media se marca en coral
+I_H = int(N * 0.955)
+colores = cmap(np.clip(e * 1.15, 0, 1))
+colores[I_H:] = matplotlib.colors.to_rgba(CORAL_CLARO)
+alfas = 0.30 + 0.70 * e
+alfas[I_H:] = 0.98
+colores[:, 3] = alfas
+
+ax.add_collection(LineCollection(segs, colors=colores, linewidths=0.8 + 1.7 * e,
+                                 capstyle="round", zorder=3))
+# halo tenue del surco, para el brillo
+ax.add_collection(LineCollection(segs, colors=colores, linewidths=(0.8 + 1.7 * e) * 3.4,
+                                 alpha=0.045, capstyle="round", zorder=2))
+
+# --- etiqueta central del disco ---------------------------------------------
+for rr, al, tono in [(R_INT * 1.5, 0.05, AMBAR), (R_INT * 1.22, 0.10, AMBAR)]:
+    ax.add_patch(plt.Circle((CX, CY), rr, facecolor=tono, alpha=al,
+                            edgecolor="none", zorder=4))
+ax.add_patch(plt.Circle((CX, CY), R_INT * 0.95, facecolor="#c9832c",
+                        edgecolor="#f0b460", lw=1.2, zorder=5))
+ax.add_patch(plt.Circle((CX, CY), R_INT * 0.95, facecolor="#120b06",
+                        alpha=0.18, edgecolor="none", zorder=5))
+ax.add_patch(plt.Circle((CX, CY), 5.5, facecolor="#0d0805", edgecolor="none", zorder=7))
+ax.text(CX, CY + R_INT * 0.40, "43 Hz", color="#2a1708", fontsize=9.5,
+        family="DejaVu Sans", ha="center", va="center", zorder=6, alpha=0.85)
+ax.text(CX, CY - R_INT * 0.44, "36.517", color="#2a1708", fontsize=9.5,
+        family="DejaVu Sans", ha="center", va="center", zorder=6, alpha=0.85)
+
+# --- destello especular: la luz resbalando sobre el vinilo ------------------
+luz = np.exp(-(((xx - (CX - R_EXT * 0.42)) * 0.9 + (yy - (CY + R_EXT * 0.52)) * 1.5) ** 2)
+             / (2 * (R_EXT * 0.52) ** 2))
+dentro = (((xx - CX) ** 2 + (yy - CY) ** 2) < (R_EXT * 1.045) ** 2).astype(float)
+brillo = np.zeros((H, W, 4))
+brillo[..., 0], brillo[..., 1], brillo[..., 2] = 1.0, 0.88, 0.70
+brillo[..., 3] = luz * dentro * 0.13
+ax.imshow(brillo, extent=[0, W, 0, H], origin="lower", zorder=6,
           interpolation="bilinear")
 
-# --- geometria de la envolvente ---------------------------------------------
-# Ocupa todo el ancho; el texto va sobre la mitad derecha con un velo encima.
-X0, X1 = -20.0, W + 20.0
-BASE_Y, ALTO = H * 0.17, H * 0.52
-px = np.linspace(X0, X1, PASOS)
-py = BASE_Y + env * ALTO
+# --- polvo ambar alrededor ---------------------------------------------------
+n_p = 260
+rad = R_EXT * (1.05 + np.abs(rng.normal(0, 0.55, n_p)))
+a_p = rng.uniform(0, 2 * np.pi, n_p)
+for x, y_, s in zip(CX + rad * np.cos(a_p), CY + rad * np.sin(a_p),
+                    rng.uniform(1.0, 3.0, n_p)):
+    if -30 < x < W + 30 and -30 < y_ < H + 30:
+        ax.add_patch(plt.Circle((x, y_), s, facecolor=rng.choice([AMBAR, CORAL, CREMA]),
+                                alpha=rng.uniform(0.10, 0.42), edgecolor="none", zorder=2))
 
-# la ventana de contexto termina donde arranca el horizonte
-# El corte va bien a la izquierda a proposito: asi se leen las TRES zonas
-# ---contexto, horizonte, futuro desconocido--- antes de que empiece el velo
-# del texto, y el futuro se apaga literalmente dentro de la penumbra.
-I_CORTE = int(PASOS * 0.30)
-I_FIN_H = int(PASOS * 0.385)
-
-# --- lineas de compas: cada 86 pasos ----------------------------------------
-for b in range(0, PASOS, COMPAS):
-    x = px[b]
-    vis = 0.34 if b < I_FIN_H else 0.16    # se desvanecen con el futuro
-    ax.plot([x, x], [BASE_Y - 14, BASE_Y + ALTO * 1.02], color=BRONCE,
-            lw=0.9, alpha=vis, zorder=1, solid_capstyle="butt")
-
-# --- franja de la ventana de contexto ---------------------------------------
-ax.add_patch(Rectangle((px[0], BASE_Y - 16), px[I_CORTE] - px[0], ALTO * 1.05,
-                       facecolor=AMBAR, alpha=0.07, edgecolor="none", zorder=1))
-# --- franja del horizonte ---------------------------------------------------
-ax.add_patch(Rectangle((px[I_CORTE], BASE_Y - 16), px[I_FIN_H] - px[I_CORTE],
-                       ALTO * 1.05, facecolor=CORAL, alpha=0.13,
-                       edgecolor="none", zorder=1))
-
-# --- la envolvente: relleno mas linea, en dos tramos ------------------------
-def tramo(a, b, color, color_claro, alpha_relleno, lw, zorder):
-    ax.fill_between(px[a:b], BASE_Y, py[a:b], color=color,
-                    alpha=alpha_relleno, linewidth=0, zorder=zorder)
-    ax.plot(px[a:b], py[a:b], color=color_claro, lw=lw * 3.0, alpha=0.10,
-            solid_capstyle="round", zorder=zorder + 1)
-    ax.plot(px[a:b], py[a:b], color=color_claro, lw=lw, alpha=0.92,
-            solid_capstyle="round", zorder=zorder + 2)
-
-
-tramo(0, I_CORTE + 1, AMBAR, AMBAR_CLARO, 0.34, 1.5, 2)
-tramo(I_CORTE, I_FIN_H + 1, CORAL, CORAL_CLARO, 0.40, 1.7, 2)
-# el futuro mas alla del horizonte queda apagado: no se pronostica
-ax.fill_between(px[I_FIN_H:], BASE_Y, py[I_FIN_H:], color=BRONCE,
-                alpha=0.20, linewidth=0, zorder=2)
-ax.plot(px[I_FIN_H:], py[I_FIN_H:], color="#b89066", lw=1.1, alpha=0.52,
-        zorder=3)
-ax.text(px[int(PASOS * 0.46)], BASE_Y - 34, "futuro desconocido",
-        color="#9c7a52", fontsize=10.5, family="DejaVu Sans", ha="left",
-        va="center", zorder=9)
-
-# --- linea base y marca del instante de corte -------------------------------
-ax.plot([X0, X1], [BASE_Y, BASE_Y], color=HUMO, lw=0.9, alpha=0.22, zorder=4)
-xc = px[I_CORTE]
-ax.plot([xc, xc], [BASE_Y - 20, BASE_Y + ALTO * 1.06], color=CORAL_CLARO,
-        lw=1.6, alpha=0.75, zorder=5, linestyle=(0, (5, 4)))
-
-# --- etiquetas sobre la envolvente ------------------------------------------
-SOMBRA = "#120b06"
-
-
-def halo(ancho):
-    return [pe.withStroke(linewidth=ancho, foreground=SOMBRA)]
-
-
-ax.text((px[0] + xc) / 2, BASE_Y - 34, "ventana de contexto    L", color=AMBAR_CLARO,
-        fontsize=11.5, family="DejaVu Sans", ha="center", va="center",
-        zorder=9, path_effects=halo(4))
-ax.text((xc + px[I_FIN_H]) / 2, BASE_Y + ALTO * 1.14, "horizonte  H",
-        color=CORAL_CLARO, fontsize=11.5, family="DejaVu Sans", ha="center",
-        va="center", zorder=9, path_effects=halo(4))
-
-# --- velo degradado bajo el texto -------------------------------------------
-rampa = np.clip((xx / W - 0.40) / 0.34, 0, 1) ** 1.15
+# --- velo bajo el texto ------------------------------------------------------
+rampa = np.clip((xx / W - 0.44) / 0.30, 0, 1) ** 1.15
 velo = np.zeros((H, W, 4))
-velo[..., 0] = 0.055
-velo[..., 1] = 0.035
-velo[..., 2] = 0.020
-velo[..., 3] = rampa * 0.86
-ax.imshow(velo, extent=[0, W, 0, H], origin="lower", zorder=7,
-          interpolation="bilinear")
+velo[..., 0], velo[..., 1], velo[..., 2] = 0.051, 0.031, 0.018
+velo[..., 3] = rampa * 0.88
+ax.imshow(velo, extent=[0, W, 0, H], origin="lower", zorder=8, interpolation="bilinear")
 
-# --- texto ------------------------------------------------------------------
-TX = W * 0.565
+# --- texto -------------------------------------------------------------------
+TX = W * 0.595
+SOMBRA = "#0b0603"
+def halo(a): return [pe.withStroke(linewidth=a, foreground=SOMBRA)]
 
-ax.text(TX, H * 0.70, "GrooveCast", color="#fdf6ec", fontsize=52,
-        fontweight="bold", family="DejaVu Sans", ha="left", va="center",
-        zorder=9, path_effects=halo(7))
+ax.text(TX, H * 0.705, "GrooveCast", color=CREMA, fontsize=52, fontweight="bold",
+        family="DejaVu Sans", ha="left", va="center", zorder=10, path_effects=halo(7))
+ax.plot([TX, TX + 178], [H * 0.580, H * 0.580], color=AMBAR, lw=3.0, alpha=0.95,
+        zorder=10, solid_capstyle="round", path_effects=[pe.withStroke(linewidth=6, foreground=SOMBRA)])
+ax.text(TX, H * 0.500, "Pronóstico de la envolvente", color="#f4e7d4", fontsize=15.5,
+        family="DejaVu Sans", ha="left", va="center", zorder=10, path_effects=halo(4.5))
+ax.text(TX, H * 0.420, "de energía en jazz fusion", color="#f4e7d4", fontsize=15.5,
+        family="DejaVu Sans", ha="left", va="center", zorder=10, path_effects=halo(4.5))
+ax.text(TX, H * 0.310, "RNN  ·  LSTM  ·  GRU  ·  Transformer", color=AMBAR_CLARO,
+        fontsize=12, family="DejaVu Sans", ha="left", va="center", zorder=10, path_effects=halo(4))
+ax.text(TX, H * 0.228, "el surco es la señal  ·  L = 86 / 258 / 775", color="#c9a87a",
+        fontsize=10.5, family="DejaVu Sans", ha="left", va="center", zorder=10, path_effects=halo(4))
 
-ax.plot([TX, TX + 178], [H * 0.575, H * 0.575], color=AMBAR, lw=3.0,
-        alpha=0.95, zorder=9, solid_capstyle="round",
-        path_effects=[pe.withStroke(linewidth=6, foreground=SOMBRA)])
-
-ax.text(TX, H * 0.495, "Pronóstico de la envolvente", color="#f2e4d2",
-        fontsize=15.5, family="DejaVu Sans", ha="left", va="center",
-        zorder=9, path_effects=halo(4.5))
-ax.text(TX, H * 0.415, "de energía en jazz fusion", color="#f2e4d2",
-        fontsize=15.5, family="DejaVu Sans", ha="left", va="center",
-        zorder=9, path_effects=halo(4.5))
-ax.text(TX, H * 0.305, "RNN  ·  LSTM  ·  GRU  ·  Transformer", color=AMBAR_CLARO,
-        fontsize=12, family="DejaVu Sans", ha="left", va="center",
-        zorder=9, path_effects=halo(4))
-ax.text(TX, H * 0.225, "36.517 pasos  ·  43 Hz  ·  L = 86 / 258 / 775",
-        color="#c9a87a", fontsize=10.5, family="DejaVu Sans", ha="left",
-        va="center", zorder=9, path_effects=halo(4))
-
-# --- grano de pelicula, vineta y barrido: la firma lo-fi --------------------
+# --- grano, viñeta y barrido -------------------------------------------------
 grano = rng.normal(0, 1, (H, W, 1)).repeat(3, axis=2)
 grano = (grano - grano.min()) / (grano.max() - grano.min())
-ax.imshow(grano, extent=[0, W, 0, H], origin="lower", alpha=0.052, zorder=10,
+ax.imshow(grano, extent=[0, W, 0, H], origin="lower", alpha=0.050, zorder=11,
           interpolation="nearest")
-
-vineta = np.clip(dist / 0.95, 0, 1) ** 2.0
-negro = np.zeros((H, W, 4))
-negro[..., 3] = vineta * 0.40
-ax.imshow(negro, extent=[0, W, 0, H], origin="lower", zorder=11,
-          interpolation="bilinear")
-
-barrido = np.zeros((H, W, 4))
-barrido[::3, :, 3] = 0.032
-ax.imshow(barrido, extent=[0, W, 0, H], origin="lower", zorder=12,
-          interpolation="nearest")
+negro = np.zeros((H, W, 4)); negro[..., 3] = np.clip(dist / 0.95, 0, 1) ** 2.0 * 0.42
+ax.imshow(negro, extent=[0, W, 0, H], origin="lower", zorder=12, interpolation="bilinear")
+barrido = np.zeros((H, W, 4)); barrido[::3, :, 3] = 0.030
+ax.imshow(barrido, extent=[0, W, 0, H], origin="lower", zorder=13, interpolation="nearest")
 
 SALIDA = Path(__file__).with_name("groovecast_banner.png")
 fig.savefig(SALIDA, dpi=DPI, facecolor=FONDO_HONDO, pad_inches=0)
 plt.close(fig)
 
-# El grano arruina la compresion PNG. Cuantizar a 256 colores con difuminado
-# deja el archivo a la mitad sin diferencia apreciable.
 from PIL import Image
-
 im = Image.open(SALIDA).convert("RGB")
 im.quantize(colors=256, method=Image.Quantize.MEDIANCUT,
             dither=Image.Dither.FLOYDSTEINBERG).save(SALIDA, optimize=True)
