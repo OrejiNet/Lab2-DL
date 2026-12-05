@@ -28,7 +28,8 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).parent))
-from pulpo import bezier, cinta, tentaculo, palillo, tambor, platillo
+from pulpo import (bezier, cinta, tentaculo, palillo, tambor, platillo,
+                   texto_tracking)
 
 W, H = 1200, 627
 DPI = 100
@@ -53,7 +54,10 @@ def _primera(*familias):
 
 
 DISPLAY = _primera("Franklin Gothic Medium", "Impact", "Segoe UI", "Arial")
-CUERPO = _primera("Segoe UI", "Corbel", "Calibri", "Arial")
+# Bahnschrift es la DIN condensada de Microsoft: en versales y con tracking
+# da el registro de cartel. Segoe UI en caja baja daba aire de cuadro de
+# dialogo, que es justo lo que una portada de jazz no debe tener.
+CUERPO = _primera("Bahnschrift", "Franklin Gothic Medium", "Segoe UI", "Arial")
 MONO = _primera("Consolas", "DejaVu Sans Mono")
 FINO = "\u2009"
 
@@ -144,43 +148,50 @@ for s in (-1, 1):
 
 # ============================ TIPOGRAFIA ====================================
 TX, MD = W * 0.515, 56
-ax.text(TX, H * 0.845, FINO.join("LABORATORIO 2 · OPCIÓN B · GRUPO 6"), color=TINTA,
-        fontsize=11, family=CUERPO, ha="left", va="center", zorder=15, alpha=0.75)
+ANCHO = W - MD - TX
 
 TITULO = "GROOVECAST"
-ax.text(TX, H * 0.715, TITULO, color=BERMELLON,
-        fontsize=cuerpo_para_ancho(TITULO, DISPLAY, W - MD - TX),
-        family=DISPLAY, ha="left", va="center", zorder=15)
+TRACK_TIT = 3.0
+cuerpo_tit = cuerpo_para_ancho(TITULO, DISPLAY, ANCHO - TRACK_TIT * (len(TITULO) - 1))
+texto_tracking(ax, TX, H * 0.760, TITULO, cuerpo_tit, DISPLAY, BERMELLON,
+               tracking=TRACK_TIT, dpi=DPI, zorder=15)
 
-ax.add_patch(Rectangle((TX, H * 0.598), W - MD - TX, 5, facecolor=TINTA,
+ax.add_patch(Rectangle((TX, H * 0.638), ANCHO, 6, facecolor=TINTA,
                        edgecolor="none", zorder=15))
 
-ax.text(TX, H * 0.520, "Pronóstico de la envolvente de energía", color=TINTA,
-        fontsize=17, family=CUERPO, ha="left", va="center", zorder=15)
-ax.text(TX, H * 0.448, "en una grabación de jazz fusion", color=TINTA,
-        fontsize=17, family=CUERPO, ha="left", va="center", zorder=15, alpha=0.70)
+texto_tracking(ax, TX, H * 0.558, "PRONÓSTICO DE LA ENVOLVENTE DE ENERGÍA", 15.5,
+               CUERPO, TINTA, tracking=1.5, dpi=DPI, zorder=15)
+texto_tracking(ax, TX, H * 0.482, "EN UNA GRABACIÓN DE JAZZ FUSION", 15.5,
+               CUERPO, TINTA, tracking=1.5, dpi=DPI, zorder=15, alpha=0.62)
 
-ax.text(TX, H * 0.340, FINO.join("RNN · LSTM · GRU · TRANSFORMER"), color=BERMELLON,
-        fontsize=11.5, family=CUERPO, ha="left", va="center", zorder=15)
+texto_tracking(ax, TX, H * 0.378, "RNN · LSTM · GRU · TRANSFORMER", 12.5,
+               CUERPO, BERMELLON, tracking=2.4, dpi=DPI, zorder=15)
 
-# los tres largos de ventana, como las tres distancias que alcanza el pulpo
-for i, (etq, val) in enumerate([("corto", "86"), ("medio", "258"), ("largo", "775")]):
-    x = TX + i * 132
-    ax.add_patch(Rectangle((x, H * 0.175), 112, 70, facecolor=TINTA,
+# los tres largos de ventana: las tres distancias que alcanza el pulpo
+for i, (etq, val) in enumerate([("CORTO", "86"), ("MEDIO", "258"), ("LARGO", "775")]):
+    x = TX + i * 136
+    ax.add_patch(Rectangle((x, H * 0.168), 116, 76, facecolor=TINTA,
                            edgecolor="none", zorder=15))
-    ax.text(x + 56, H * 0.232, FINO.join(etq.upper()), color=OCRE, fontsize=8.5,
-            family=CUERPO, ha="center", va="center", zorder=16)
-    ax.text(x + 56, H * 0.199, val, color=CREMA, fontsize=20,
-            family=DISPLAY, ha="center", va="center", zorder=16)
-ax.text(TX + 3 * 132 + 8, H * 0.210, "pasos de\nventana", color=TINTA, fontsize=10,
-        family=CUERPO, ha="left", va="center", zorder=15, linespacing=1.5, alpha=0.75)
+    texto_tracking(ax, x + 58, H * 0.228, etq, 9, CUERPO, OCRE,
+                   tracking=2.0, dpi=DPI, ha="center", zorder=16)
+    ax.text(x + 58, H * 0.194, val, color=CREMA, fontsize=23, family=DISPLAY,
+            ha="center", va="center", zorder=16)
+texto_tracking(ax, TX + 3 * 136 + 10, H * 0.221, "PASOS DE", 9.5, CUERPO, TINTA,
+               tracking=1.6, dpi=DPI, zorder=15, alpha=0.70)
+texto_tracking(ax, TX + 3 * 136 + 10, H * 0.192, "VENTANA", 9.5, CUERPO, TINTA,
+               tracking=1.6, dpi=DPI, zorder=15, alpha=0.70)
 
+# cifras de la serie, justo bajo las cajas de ventana
+ax.text(TX, H * 0.112, "36 517 pasos  ·  43 Hz  ·  horizonte 86", color=TINTA,
+        fontsize=9.5, family=MONO, ha="left", va="center", zorder=15, alpha=0.60)
+
+# pie: la firma a la izquierda, el credito de la pista a la derecha
 ax.add_patch(Rectangle((0, 0), W, H * 0.072, facecolor=TINTA, edgecolor="none", zorder=15))
-ax.text(56, H * 0.036, "36 517 pasos  ·  43 Hz  ·  H = 86", color=OCRE,
-        fontsize=10, family=MONO, ha="left", va="center", zorder=16)
+texto_tracking(ax, 56, H * 0.036, "CRISTOPHER ANGULO", 12, CUERPO, CREMA,
+               tracking=2.6, dpi=DPI, zorder=16)
 ax.text(W - MD, H * 0.036, "Menage A Trois · John Russell · CC · MTG-Jamendo",
-        color=OCRE, fontsize=10, family=MONO, ha="right", va="center", zorder=16, alpha=0.75)
-
+        color=OCRE, fontsize=10, family=MONO, ha="right", va="center", zorder=16,
+        alpha=0.78)
 SALIDA = Path(__file__).with_name("groovecast_banner.png")
 fig.savefig(SALIDA, dpi=DPI, facecolor=HUESO, pad_inches=0)
 plt.close(fig)

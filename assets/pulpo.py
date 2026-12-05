@@ -84,3 +84,57 @@ def platillo(ax, cx, cy, radio, tinta, zorder=4, inclinacion=-9):
     ax.add_patch(Ellipse((cx, cy + 3), radio * 0.30, radio * 0.13,
                          angle=inclinacion, facecolor=tinta, edgecolor="none",
                          zorder=zorder + 1))
+
+
+# ---------------------------------------------------------------------------
+# Tipografia
+# ---------------------------------------------------------------------------
+def _avances(texto, fp, escala, ancho_espacio):
+    """Avance real de cada caracter, incluido el kerning.
+
+    matplotlib no expone letter-spacing ni metricas de avance. El truco es
+    medir el ancho de tinta de cada prefijo y restar: la diferencia entre
+    ancho(s[:i+1]) y ancho(s[:i]) ES el avance del caracter i, kerning
+    incluido. Medir cada glifo por separado no sirve: pierde los espacios
+    laterales y deja la I pegada a sus vecinas.
+
+    La medicion se hace PALABRA POR PALABRA. Si se mide sobre la cadena
+    entera, TextPath descarta los espacios finales al calcular la tinta, el
+    avance del espacio sale cero y el hueco aparece despues de la letra
+    siguiente en vez de antes: "D E L A E NVOLVENTE" en vez de "DE LA
+    ENVOLVENTE".
+    """
+    from matplotlib.textpath import TextPath
+    av = [0.0] * len(texto)
+    i = 0
+    while i < len(texto):
+        if texto[i] == " ":
+            av[i] = ancho_espacio
+            i += 1
+            continue
+        j = i
+        while j < len(texto) and texto[j] != " ":
+            j += 1
+        palabra, prev = texto[i:j], 0.0
+        for k in range(1, len(palabra) + 1):
+            w = TextPath((0, 0), palabra[:k], prop=fp).get_extents().x1 * escala
+            av[i + k - 1] = w - prev
+            prev = w
+        i = j
+    return av
+
+def texto_tracking(ax, x, y, texto, size, familia, color, tracking=0.0,
+                   dpi=100, ha="left", espacio=0.30, **kw):
+    """Dibuja `texto` caracter a caracter con `tracking` pixeles extra."""
+    from matplotlib.font_manager import FontProperties
+    fp = FontProperties(family=familia, size=size)
+    escala = dpi / 72.0
+    av = _avances(texto, fp, escala, size * espacio * escala)
+    total = sum(av) + tracking * (len(texto) - 1)
+    cursor = x - (total if ha == "right" else (total / 2 if ha == "center" else 0))
+    for ch, a in zip(texto, av):
+        if ch != " ":
+            ax.text(cursor, y, ch, fontsize=size, family=familia, color=color,
+                    ha="left", va="center", **kw)
+        cursor += a + tracking
+    return total
