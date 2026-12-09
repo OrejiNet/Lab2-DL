@@ -140,6 +140,23 @@ tres. Y no sirven para la reservada: *Sera d'Ottobre* mide 93,96, y ahí la ACF 
 es **negativa**. Con su propio compás la razón 1:4:12 reaparece con prominencias de +0,455,
 +0,434 y +0,408. **Lo que se repite entre pistas es la razón, no el número de pasos.**
 
+El compás medido se propaga a la **vara estacional**, que retrocede exactamente un compás e
+interpola entre los dos pasos vecinos. Medir si eso cambia algo da dos respuestas distintas:
+
+| Tramo | periodo entero | periodo medido | RMSE |
+|---|---|---|---|
+| interno (3 pistas) | 172 | 172,263 | 0,0359 → 0,0355 (**−1,1 %**) |
+| reservado | 172 | 93,965 | 0,0459 → **0,0334** (**−27,3 %**) |
+
+Dentro del entrenamiento el redondeo da igual: una sola mirada atrás desalinea 0,26 pasos, 6
+ms, y la envolvente no cambia en ese tiempo. El compás medido importa cuando el error se
+**acumula**, como en el perfil de compás, no cuando se usa una vez.
+
+En la reservada el problema era otro: 172 no es un redondeo de su compás, es el compás de
+**otras pistas**, y la vara retrocedía a un punto en contrafase. Corregirlo la mejora un 27 %
+y vuelve la comparación **más exigente** para los modelos — con el periodo equivocado
+cualquiera la habría superado sin mérito.
+
 #### El tramo de prueba repetía material del entrenamiento
 
 En jazz la forma es cabeza–solos–cabeza, así que el final restituye el tema inicial. Comparé
@@ -335,7 +352,7 @@ interpretar.
 | `features` | `rms`, `centroide`, `zcr`, `rolloff` | las 3 exógenas anticipan al objetivo |
 | `window_lengths` | **[172, 689, 2067] pasos** = 3,99 / 16,00 / 48,00 s | picos de la ACF compartidos por las 3 pistas |
 | `horizon` | 86 (2,00 s) | fijado en tiempo, no en compases |
-| `period` | por pista: 86 / 172 / 172 / 94 | el compás medido en cada una |
+| `period` | 172,263 (internas) / 93,965 (reservada) | el compás **medido**; los enteros 86/172/172/94 son la semilla |
 | Partición | 70/15/15 cronológica **dentro de cada pista** | más una pista reservada entera |
 | Datos | 112.620 pasos = 43,6 min (3 pistas) | antes: 36.517 = 14,1 min |
 | Vara interna | 0,626 / 0,362 / 0,284 según la pista | la dificultad varía 2,2× entre ellas |
