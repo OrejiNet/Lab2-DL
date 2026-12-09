@@ -81,9 +81,19 @@ lo que el modelo aprende es el *groove* de esa pieza.
 **La razón es la partición cronológica**, que el enunciado exige. Al concatenar varias
 pistas, el orden deja de ser el del tiempo y pasa a ser el que uno eligió al pegarlas, que
 es arbitrario. Y en cada unión aparece un salto brusco que el modelo leería como un evento
-musical real, cuando en realidad es solo la costura. Con una sola grabación nada de eso
-ocurre: el tramo de prueba son literalmente los últimos dos minutos, el futuro del tramo de
-entrenamiento.
+musical real, cuando en realidad es solo la costura.
+
+Con una sola grabación nada de eso ocurre. La grabación dura 14,13 minutos y la partición
+es 70/15/15, de modo que cada tramo es un intervalo continuo de la pieza:
+
+| Tramo | Pasos | Minutos | Desde → hasta |
+|---|---|---|---|
+| Entrenamiento | 25.561 | 9,89 | min 0,00 → 9,89 |
+| Validación | 5.477 | 2,12 | min 9,89 → 12,01 |
+| Prueba | 5.479 | 2,12 | min 12,01 → 14,13 |
+
+El tramo de prueba son **los últimos 2,12 minutos de la grabación**, es decir literalmente
+el futuro del tramo de entrenamiento.
 
 **No es una excepción inventada para este caso.** Las series que sugiere el enunciado son
 todas de una sola fuente —demanda eléctrica, caudales, calidad del aire, telemetría de un
