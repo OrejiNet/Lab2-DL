@@ -165,10 +165,8 @@ tiempo real llega tarde si solo reacciona**:
   resolvió con *lookahead*: los compresores de estudio retrasan la señal unos milisegundos
   para inspeccionar lo que viene antes de procesarla. Es una solución que requiere acceso
   al futuro de la señal, y por eso no sirve en vivo.
-- La **iluminación o los visuales** de un espectáculo, sincronizados por detección, se
-  activan después del pico de intensidad.
 
-Los tres necesitan anticipar en vez de reaccionar, y anticipar la intensidad es exactamente
+Los dos necesitan anticipar en vez de reaccionar, y anticipar la intensidad es exactamente
 pronosticar esta curva. Estructuralmente es el mismo planteo que pronosticar la curva de
 carga de una red eléctrica, donde hay que preparar la generación antes de que suba la
 demanda.
