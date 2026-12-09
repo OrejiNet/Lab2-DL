@@ -90,9 +90,22 @@ debajo.
 ### Lo que NO es
 
 No genera música ni compone. Y no es un modelo general de jazz: es **una sola grabación**, y
-lo que el modelo aprende es el *groove* de esa pieza. Generalizar al género exigiría muchas
-obras y otro diseño, y está declarado como la limitación principal en la
-[ficha del dataset](docs/ficha_dataset.md).
+lo que el modelo aprende es el *groove* de esa pieza.
+
+### Por qué una sola grabación
+
+Las series que sugiere el enunciado son todas de una sola fuente: demanda eléctrica,
+caudales, calidad del aire, telemetría de un sensor. Ninguna es la concatenación de varias.
+Una grabación es lo mismo: una magnitud medida de forma continua en un punto.
+
+Y es lo que **exige la partición cronológica**. Al pegar varias pistas, el orden pasa a ser
+el que uno eligió al pegarlas, y en cada costura aparece un salto que el modelo leería como
+un evento musical real. Con una sola grabación el tramo de prueba son literalmente los
+últimos dos minutos: el futuro del tramo de entrenamiento. El código inicial hace lo mismo,
+porque Jena Climate es **una** estación meteorológica y no un promedio de varias.
+
+El precio es que los resultados describen esta grabación y no el jazz en general. Está
+declarado como la limitación principal en la [ficha del dataset](docs/ficha_dataset.md).
 
 ---
 
