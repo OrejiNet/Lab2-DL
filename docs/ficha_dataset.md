@@ -157,14 +157,15 @@ contenido espectral en las frecuencias altas, lo que afecta sobre todo al `rollo
 El problema de fondo es que **cualquier sistema que tenga que responder a la música en
 tiempo real llega tarde si solo reacciona**:
 
-- Un **acompañamiento automático** que espera a oír el golpe entra atrasado. Es un problema
-  clásico del área, y la formulación habitual lo dice en tres pasos: escuchar, predecir y
-  tocar. Sin el paso del medio, siempre se entra tarde.
-- Un **compresor o limitador** que espera a detectar el pico ya dejó pasar el transiente.
-  Los equipos reales resuelven esto introduciendo retardo, es decir mirando hacia adelante
-  en una señal ya grabada; en vivo eso no se puede.
-- Las **luces o visuales** de un espectáculo que reaccionan al clímax se encienden después
-  del clímax.
+- Un **acompañamiento automático** que espera a oír el golpe para contestar entra siempre
+  un poco atrasado. Es un problema clásico del área, y la formulación habitual lo resume en
+  tres pasos: escuchar, predecir y tocar. Sin el paso del medio se entra tarde.
+- Un **control automático de volumen** que espera a notar que el sonido subió ya dejó pasar
+  el golpe. Los equipos de estudio lo resuelven con una especie de trampa: retrasan el
+  sonido unas milésimas de segundo para alcanzar a ver lo que viene antes de que el oyente
+  lo escuche. En vivo esa trampa no se puede hacer.
+- Las **luces o visuales** de un espectáculo que reaccionan al momento más intenso se
+  encienden después de ese momento.
 
 Los tres necesitan anticipar en vez de reaccionar, y anticipar la intensidad es exactamente
 pronosticar esta curva. Estructuralmente es el mismo planteo que pronosticar la curva de
