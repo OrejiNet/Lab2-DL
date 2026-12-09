@@ -152,6 +152,28 @@ contenido espectral en las frecuencias altas, lo que afecta sobre todo al `rollo
 > batería en vivo, ¿se puede pronosticar su envolvente de energía durante el próximo ciclo
 > de dos segundos, y cuánto pasado necesita cada arquitectura para lograrlo?
 
+### Para qué sirve pronosticar esto
+
+El problema de fondo es que **cualquier sistema que tenga que responder a la música en
+tiempo real llega tarde si solo reacciona**:
+
+- Un **acompañamiento automático** que espera a oír el golpe entra atrasado. Es un problema
+  clásico del área, y la formulación habitual lo dice en tres pasos: escuchar, predecir y
+  tocar. Sin el paso del medio, siempre se entra tarde.
+- Un **compresor o limitador** que espera a detectar el pico ya dejó pasar el transiente.
+  Los equipos reales resuelven esto introduciendo retardo, es decir mirando hacia adelante
+  en una señal ya grabada; en vivo eso no se puede.
+- Las **luces o visuales** de un espectáculo que reaccionan al clímax se encienden después
+  del clímax.
+
+Los tres necesitan anticipar en vez de reaccionar, y anticipar la intensidad es exactamente
+pronosticar esta curva. Estructuralmente es el mismo planteo que pronosticar la curva de
+carga de una red eléctrica, donde hay que preparar la generación antes de que suba la
+demanda.
+
+**Este laboratorio no construye ninguna de esas aplicaciones.** Resuelve el núcleo común a
+todas: dada la historia reciente, anticipar la intensidad.
+
 La segunda mitad de la pregunta es la que da contenido al experimento central. Como la
 música tiene estructura en escalas separadas —el pulso, el compás y la frase—, los tres
 largos de ventana se leen de los picos de la autocorrelación en lugar de elegirse a dedo, y
