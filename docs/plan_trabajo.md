@@ -28,7 +28,7 @@ Entrega: **lunes 15 de diciembre de 2026, 23:55**. Extensiones requeridas: **una
 | Frecuencia | 43,0664 Hz (sr 22.050, hop 512) | 23 ms/paso: resuelve el transiente de un golpe |
 | `features` | `rms`, `centroide`, `zcr`, `rolloff` | las 3 exógenas tienen correlación con rezago significativa |
 | `target` | `rms` | envolvente de energía |
-| `window_lengths` | **[86, 258, 775]** | los 3 picos más prominentes de la ACF, separación ≥ 3× |
+| `window_lengths` | **[86, 258, 775] pasos** = 2,00 / 5,99 / 18,00 s | los 3 picos más prominentes de la ACF, separación ≥ 3× |
 | Prominencias | **+0,374 / +0,346 / +0,359** | verificadas sobre el fondo local |
 | ACF en esos rezagos | +0,730 / +0,652 / +0,626 | |
 | Equivalente temporal | 2,00 s / 5,99 s / 18,00 s | span 9× |
@@ -368,7 +368,8 @@ Lo que hace fuerte a esta opción es que **la hipótesis no es «más variables 
 sería trivial y probablemente falsa, sino una predicción específica que sale del EDA:
 
 > La ACF del croma tiene su pico en el rezago **688** (ocho compases), mientras la de `rms`
-> los tiene en 86, 258 y 775. La armonía y la batería se repiten en escalas distintas.
+> los tiene en 86, 258 y 775 pasos. La armonía y la batería se repiten en escalas
+> distintas.
 > Por lo tanto el croma debería ayudar **solo cuando la ventana alcanza a contener su
 > ciclo**: con L = 86 y L = 258 el ciclo armónico no entra, con L = 775 sí.
 
@@ -387,7 +388,8 @@ minutos.
 
 Extraer los pesos de atención del Transformer (`self_attn(..., need_weights=True)`) y
 superponerlos sobre la ACF de la serie. Hipótesis: la atención se concentra en los rezagos
-donde la ACF tiene picos, **86, 258 y 775**, es decir que el modelo redescubre por su cuenta
+donde la ACF tiene picos, **86, 258 y 775 pasos**, es decir que el modelo redescubre por su
+cuenta
 la estructura métrica de la pieza.
 
 **Costo: cero entrenamientos.** Reutiliza el Transformer ya entrenado en la Fase B, y el

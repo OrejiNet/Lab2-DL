@@ -39,8 +39,8 @@ correlaciones de hasta |r| = 0,24 a rezago.
 
 | Parámetro | Valor | De dónde sale |
 |---|---|---|
-| Frecuencia | 43,0664 Hz (sr 22.050, hop 512) | 23 ms resuelve el transiente de un golpe |
-| `window_lengths` | **[86, 258, 775]** | los 3 picos más prominentes de la ACF, separación ≥ 3× |
+| Frecuencia | 43,0664 Hz (sr 22.050, hop 512) | **1 paso = 23,22 ms**; 43 pasos = 1 s |
+| `window_lengths` | **[86, 258, 775] pasos** = 2,00 / 5,99 / 18,00 s | los 3 picos más prominentes de la ACF, separación ≥ 3× |
 | Prominencias | +0,374 / +0,346 / +0,359 | sobre el fondo local de la ACF |
 | `period` / `horizon` | 86 / 86 (2,00 s) | el ciclo detectado por suma armónica |
 | Partición | 70/15/15 cronológica | 25.561 / 5.477 / 5.477 pasos |

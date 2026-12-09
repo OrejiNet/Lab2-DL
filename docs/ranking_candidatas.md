@@ -11,6 +11,7 @@ Criterio final (`06_elegir_ventanas.py`): los tres picos de la ACF de `rms` con 
 prominencia sobre el fondo local, exigiendo separación ≥ 3× entre largos consecutivos.
 Puertas: ≥ 10.000 pasos, **vara ≥ 0,40**, ≥ 1.000 ventanas en el tramo de prueba.
 
+- Los `window_lengths` están **en pasos**, no en segundos: 1 paso = 23,22 ms, 43 pasos = 1 s.
 - `prom. mín` = la menor prominencia del trío (el cuello de botella).
 - `vara` = MAE de la mejor línea base ingenua / σ(rms). Bajo 0,25 la pista es un loop y el
   skill score saldrá nulo.
