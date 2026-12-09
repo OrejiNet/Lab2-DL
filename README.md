@@ -168,6 +168,10 @@ temperatura, presión y humedad en el mismo momento. Cada frame de 23,22 ms se m
 | `rolloff` | Frecuencia bajo la cual está el 85 % de la energía. Hasta dónde llega el contenido agudo. | Hz | exógena |
 | `croma_00`…`11` | Energía en cada clase de altura (do, do♯, re…). En la práctica, qué acorde suena. | proporción | candidato a la extensión |
 
+El modelo recibe las cuatro y devuelve solo `rms`. Esa asimetría es lo que define el
+reparto: `rms` entra como parte del pasado **y** sale como pronóstico, mientras que las
+otras tres solo entran. Por eso son exógenas.
+
 ![Las cuatro variables](reports/figures/variables_explicadas.png)
 
 En el **segundo 2,8** se ve por qué las exógenas aportan: la energía salta hacia arriba y
