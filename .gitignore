@@ -30,6 +30,7 @@ reports/figures/**
 # roto en GitHub. Se regenera con scripts/07_figura_variables.py.
 !reports/figures/variables_explicadas.png
 !reports/figures/problema_y_ventanas.png
+!reports/figures/secciones_y_desplazamiento.png
 reports/tables/**
 !reports/tables/.gitkeep
 
