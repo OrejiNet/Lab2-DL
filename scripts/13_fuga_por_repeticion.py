@@ -20,7 +20,7 @@ DATOS = Path(__file__).resolve().parent.parent / "datos"
 PISTAS = {
     "track_1373035": "Menage A Trois",
     "track_1373037": "On The Take",
-    "track_1369712": "Aurora Borealis",
+    "track_1369712": "Bohemian Grove",
 }
 TROZO = 689      # 4 compases = 16 s
 SALTO = 8        # submuestreo para que la busqueda sea barata

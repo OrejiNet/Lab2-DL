@@ -25,7 +25,7 @@ H = 86
 COMPAS = {"track_1373035": 86, "track_1373037": 172,
           "track_1369712": 172, "track_1369655": 230}
 NOMBRE = {"track_1373035": "Menage A Trois", "track_1373037": "On The Take",
-          "track_1369712": "Aurora Borealis", "track_1369655": "Bohemian Grove"}
+          "track_1369712": "Bohemian Grove", "track_1369655": "Aurora Borealis"}
 CONTAMINADOS = {"track_1373035": [(13.08, 14.13)], "track_1369712": [(11.89, 12.70)]}
 
 

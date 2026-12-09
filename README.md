@@ -99,7 +99,7 @@ en las ocho pistas extraídas
 |---|---|---|---|
 | Menage A Trois | 86, **689, 2067** | 2,00 · **16,00 · 48,00** | 120,2 |
 | On The Take | 172, **689, 2067** | 3,99 · **16,00 · 48,00** | 60,1 |
-| Aurora Borealis | 172, **689, 2067** | 3,99 · **16,00 · 48,00** | 60,1 |
+| Bohemian Grove | 172, **689, 2067** | 3,99 · **16,00 · 48,00** | 60,1 |
 
 Tres pistas del mismo artista caen en **exactamente los mismos rezagos**, al paso, y no se
 mueven al cambiar el rango de búsqueda. El primer pico difiere porque *Menage A Trois* va al
@@ -120,7 +120,7 @@ usando otra pista como control
 |---|---|---|---|
 | Menage A Trois | 0,754 | 0,556 | **+0,198** |
 | On The Take | 0,771 | 0,558 | **+0,212** |
-| Aurora Borealis | 0,727 | 0,537 | **+0,190** |
+| Bohemian Grove | 0,727 | 0,537 | **+0,190** |
 
 **Seis de 22 trozos superan 0,90**, y tres de ellos llegan a 0,99: no es parecido, es la
 misma música. En *Menage A Trois* eso alcanza cerca del **43 %** del tramo de prueba. El
@@ -135,11 +135,11 @@ sube de 0,626 a **0,815**. El tramo de prueba era blando por dos razones indepen
 |---|---|---|---|
 | Menage A Trois | 36.517 | 14,13 | train 70 / val 15 / prueba interna 15 |
 | On The Take | 39.937 | 15,46 | train 70 / val 15 / prueba interna 15 |
-| Aurora Borealis | 36.166 | 14,00 | train 70 / val 15 / prueba interna 15 |
-| **Bohemian Grove** | 60.621 | 23,46 | **reservada entera para prueba externa** |
+| Bohemian Grove | 36.166 | 14,00 | train 70 / val 15 / prueba interna 15 |
+| **Aurora Borealis** | 60.621 | 23,46 | **reservada entera para prueba externa** |
 
 Cada pista se corta en orden cronológico, así que dentro de cada una el tramo de prueba
-sigue siendo su futuro. *Bohemian Grove* no se usa nunca en entrenamiento, de modo que ahí
+sigue siendo su futuro. *Aurora Borealis* no se usa nunca en entrenamiento, de modo que ahí
 **no puede haber repetición**: la diferencia entre ambas pruebas mide la fuga en vez de solo
 declararla.
 
@@ -147,7 +147,7 @@ El escalador se ajusta **solo con los tramos de entrenamiento** de las tres prim
 pista reservada se escala con ese mismo escalador.
 
 **El precio sigue existiendo**, y está declarado en la [ficha](docs/ficha_dataset.md): cuatro
-pistas de dos artistas no son "el jazz". Pero las conclusiones ya no dependen de una canción.
+pistas de un mismo artista no son "el jazz". Pero las conclusiones ya no dependen de una canción.
 
 ---
 
@@ -297,7 +297,7 @@ interpretar.
 | Partición | 70/15/15 cronológica **dentro de cada pista** | más una pista reservada entera |
 | Datos | 112.620 pasos = 43,6 min (3 pistas) | antes: 36.517 = 14,1 min |
 | Vara interna | 0,626 / 0,362 / 0,284 según la pista | la dificultad varía 2,2× entre ellas |
-| Vara externa | **0,264** (Bohemian Grove) | ingenua estacional, sin repetición posible |
+| Vara externa | **0,264** (Aurora Borealis) | ingenua estacional, sin repetición posible |
 
 La selección del dataset está en [`docs/plan_trabajo.md`](docs/plan_trabajo.md), y el
 ranking completo de las 17 candidatas medidas, con sus `window_lengths` ya calculadas y el

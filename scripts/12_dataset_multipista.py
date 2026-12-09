@@ -28,12 +28,12 @@ COLUMNAS = [OBJETIVO] + EXOGENAS
 PISTAS = {
     "track_1373035": "Menage A Trois",
     "track_1373037": "On The Take",
-    "track_1369712": "Aurora Borealis",
+    "track_1369712": "Bohemian Grove",
 }
 
 # Pista reservada entera para la prueba externa. El modelo no la ve nunca,
 # asi que aca no puede haber repeticion desde el entrenamiento.
-RESERVADA = {"track_1369655": "Bohemian Grove"}
+RESERVADA = {"track_1369655": "Aurora Borealis"}
 
 # Compas medido en cada pista (primer pico prominente de su autocorrelacion).
 # Son distintos porque los tempos lo son: 120, 60, 60 y 45 BPM.
