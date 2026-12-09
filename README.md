@@ -15,54 +15,178 @@ Entrega: **15 de diciembre de 2026, 23:55**
 | Opción | **B — Modelado de Secuencias** (RNN, LSTM, GRU y Transformers) |
 | Dataset | **MTG-Jamendo** → una pista continua, Creative Commons |
 | Pista | *Menage A Trois*, John Russell — [jamendo.com/track/1373035](https://www.jamendo.com/track/1373035) |
-| Tarea | Pronóstico multipaso de la envolvente de energía RMS |
 | Serie | **36.517 pasos × 16 variables**, 0 faltantes (mínimo exigido: 10.000 × 2) |
 | Extensiones | **1** (lo que corresponde a un grupo de 1 integrante) |
 | Hardware | Local — NVIDIA RTX 4070 12 GB |
-| Estado | 🚧 **En curso** — dataset cerrado, EDA y modelos pendientes |
+| Estado | 🚧 **En curso** — dataset y EDA cerrados, modelos en ejecución |
 
-> **Pregunta del problema.** Dada la evolución reciente de la energía y el timbre de una
-> grabación de jazz fusion con batería en vivo, ¿se puede pronosticar su envolvente de
-> energía durante el próximo ciclo de 2 segundos, y cuánto pasado necesita cada
-> arquitectura para lograrlo?
+---
 
-**Lo que este trabajo NO es:** no genera música ni compone. Pronostica el *groove* —la forma
-de la energía en el tiempo—, que es pronóstico de series de tiempo, que es lo que pide la
-Opción B.
+## El problema
 
-## El dataset en una línea
+Tomo una grabación de jazz fusion y mido su **energía**: cuán fuerte suena en cada
+instante. Esa magnitud sube y baja a dos escalas distintas.
 
-Un track de 14 minutos convertido en una serie de tiempo multivariada: cada 23 ms se
-extraen 16 descriptores de audio con `librosa`. El objetivo es `rms` (energía); las
-exógenas son `centroide`, `rolloff` y `zcr`, elegidas porque **anticipan** la energía con
-correlaciones de hasta |r| = 0,24 a rezago.
+- Con los **golpes de la batería**, que es cuestión de décimas de segundo.
+- Con las **secciones de la pieza**, que son sus partes estructurales —el tema, un solo, el
+  retorno al tema, el cierre— y duran de decenas de segundos a minutos.
+
+El problema es, parado en un instante cualquiera, **pronosticar cómo va a seguir esa curva
+durante los próximos dos segundos**.
+
+![El problema y las tres ventanas](reports/figures/problema_y_ventanas.png)
+
+### Para qué sirve
+
+Cualquier sistema que deba responder a la música en tiempo real llega tarde si solo
+reacciona, porque la detección ocurre necesariamente **después** del evento. Un sistema de
+acompañamiento automático que espera a detectar el golpe responde con latencia. Un control
+automático de ganancia actúa cuando el pico ya pasó.
+
+Ese segundo caso es ilustrativo porque la industria ya lo resolvió, y la forma en que lo
+hizo deja ver el problema de fondo: los compresores de estudio usan *lookahead*, es decir
+**retrasan la señal** unos milisegundos para poder inspeccionar lo que viene antes de
+procesarla. Es una solución que requiere acceso al futuro de la señal, y por eso no sirve
+en vivo. Donde no se puede retrasar, hay que predecir.
+
+Acá no se construye ninguna de esas aplicaciones. El trabajo se queda en el problema de
+pronóstico que todas tienen debajo.
+
+### Lo que NO es
+
+No genera música ni compone. Y no es un modelo general de jazz: es **una sola grabación**, y
+lo que el modelo aprende es el *groove* de esa pieza. Generalizar al género exigiría muchas
+obras y otro diseño, y está declarado como la limitación principal en la
+[ficha del dataset](docs/ficha_dataset.md).
+
+---
+
+## ¿Por qué es un problema de series de tiempo?
+
+Verificado, no asumido. Si las observaciones fueran independientes entre sí, una línea base
+ingenua temporal no serviría de nada: predecir *"el próximo compás suena como el anterior"*
+daría lo mismo que predecir el promedio.
+
+| Predictor | MAE / σ |
+|---|---|
+| Predecir siempre la media | 0,795 |
+| **El compás anterior** | **0,558** |
+| El compás anterior, sobre la serie **barajada** | **1,108** |
+
+La ingenua temporal reduce el error un **30 %**. El control es barajar la misma serie, lo
+que conserva media, varianza y distribución y **solo destruye el orden**: barajada, la
+ingenua pasa a ser peor que la media. Toda la ventaja venía del orden temporal.
+
+Se reproduce con `python -P scripts/08_prueba_serie_tiempo.py`.
+
+---
+
+## Las variables
+
+Se extraen **16 descriptores** del audio y el modelo usa **4**. Los otros 12 son el croma y
+quedan como candidatos a la extensión.
+
+Las cuatro que entran al modelo **no son cuatro sensores distintos**: son cuatro formas de
+medir **el mismo instante de audio**, igual que una estación meteorológica registra
+temperatura, presión y humedad en el mismo momento. Cada frame de 23,22 ms se mide así:
+
+| Variable | Qué mide, en concreto | Unidad | Rol |
+|---|---|---|---|
+| `rms` | Cuán fuerte suena. Sube con cada golpe, baja en los silencios. | amplitud, 0 a 1 | **objetivo** |
+| `centroide` | Dónde está el centro de gravedad del espectro. Alto = brillante (platillos, piano agudo); bajo = oscuro (bajo, bombo). | Hz | exógena |
+| `zcr` | Cuántas veces la onda cruza el cero. Alto en sonidos ruidosos o percusivos; bajo en notas sostenidas. | proporción | exógena |
+| `rolloff` | Frecuencia bajo la cual está el 85 % de la energía. Hasta dónde llega el contenido agudo. | Hz | exógena |
+| `croma_00`…`11` | Energía en cada clase de altura (do, do♯, re…). En la práctica, qué acorde suena. | proporción | candidato a la extensión |
+
+![Las cuatro variables](reports/figures/variables_explicadas.png)
+
+En el **segundo 2,8** se ve por qué las exógenas aportan: la energía salta hacia arriba y
+las otras tres caen al mismo tiempo, porque entra la base rítmica —bajo y bombo, que son
+graves— y el centro de gravedad del espectro se desploma.
+
+Eso no es casualidad, está medido: las tres correlacionan con la energía **a rezago**, hasta
+|r| = 0,24 con casi cuatro segundos de adelanto, y la correlación es **negativa**. El brillo
+funciona como aviso anticipado de una caída de intensidad. Si hubieran salido planas no se
+habrían incluido.
+
+---
+
+## Las ventanas
+
+> **Los largos van en PASOS, no en segundos.** La conversión es
+> **1 paso = 23,22 ms**, o sea **43,0664 pasos = 1 segundo**.
+
+El modelo recibe los últimos **L** pasos y devuelve los próximos **H**. El horizonte es
+siempre el mismo; lo que cambia entre configuraciones es cuánto pasado mira.
+
+| | Pasos | Segundos | Compases |
+|---|---|---|---|
+| Horizonte `H` | 86 | 2,00 | 1 |
+| Ventana corta `L` | 86 | 2,00 | 1 |
+| Ventana media `L` | 258 | 5,99 | 3 |
+| Ventana larga `L` | 775 | 18,00 | 9 |
+
+Los tres largos **no se eligieron a mano**: son los tres picos más prominentes de la
+autocorrelación de la señal, exigiendo separación de al menos 3× entre ellos
+(`scripts/06_elegir_ventanas.py`). Sus prominencias sobre el fondo local son +0,374, +0,346
+y +0,359, casi iguales, lo que hace que los tres estén igual de bien sustentados.
+
+Esa comparación **es** el experimento central. Con 2 segundos el modelo ve un compás: puede
+aprender el patrón de la batería, pero no sabe en qué parte de la frase musical está. Con 18
+ve la frase completa. La pregunta es si cada arquitectura aprovecha ese contexto o
+simplemente lo arrastra, que es la pregunta del desvanecimiento del gradiente planteada
+sobre un caso concreto.
+
+---
+
+## Un hallazgo del EDA: las secciones mueven la distribución
+
+![Secciones y desplazamiento](reports/figures/secciones_y_desplazamiento.png)
+
+La pieza cambia de sección en el **minuto 9,59**, con un salto de **0,93 σ** en la energía
+media. La frontera entrenamiento/validación cae **18 segundos después**, así que el
+entrenamiento se queda casi entero con la sección tranquila y la validación entera con la
+fuerte: un desplazamiento de **+1,60 σ**.
+
+El tramo de prueba, además, cruza **otra** frontera de sección (−2,10 σ) y termina con el
+fundido final, un régimen de energía casi nula que el modelo nunca vio entrenando.
+
+No se corrige. Reubicar el corte para esquivar el quiebre sería elegir la partición mirando
+los datos, que invalida la evaluación tanto como barajar. Se declara y se usa al
+interpretar.
+
+---
+
+## Configuración
 
 | Parámetro | Valor | De dónde sale |
 |---|---|---|
 | Frecuencia | 43,0664 Hz (sr 22.050, hop 512) | **1 paso = 23,22 ms**; 43 pasos = 1 s |
-| `window_lengths` | **[86, 258, 775] pasos** = 2,00 / 5,99 / 18,00 s | los 3 picos más prominentes de la ACF, separación ≥ 3× |
-| Prominencias | +0,374 / +0,346 / +0,359 | sobre el fondo local de la ACF |
+| `features` | `rms`, `centroide`, `zcr`, `rolloff` | las 3 exógenas anticipan al objetivo |
+| `window_lengths` | **[86, 258, 775] pasos** = 2,00 / 5,99 / 18,00 s | los 3 picos más prominentes de la ACF |
 | `period` / `horizon` | 86 / 86 (2,00 s) | el ciclo detectado por suma armónica |
-| Partición | 70/15/15 cronológica | 25.561 / 5.477 / 5.477 pasos |
-| Vara a batir | **0,558** (ingenua estacional) | muy por encima del 0,25 que indicaría un loop |
+| Partición | 70/15/15 cronológica | 25.561 / 5.478 / 5.478 pasos |
+| Vara a batir | **0,558** (ingenua estacional) | muy por encima del 0,25 que indicaría un bucle |
 
-La selección del dataset está documentada en [`docs/plan_trabajo.md`](docs/plan_trabajo.md),
-y el ranking completo de las 17 candidatas medidas, con sus `window_lengths` ya calculadas
-y el motivo de cada descarte, en [`docs/ranking_candidatas.md`](docs/ranking_candidatas.md).
+La selección del dataset está en [`docs/plan_trabajo.md`](docs/plan_trabajo.md), y el
+ranking completo de las 17 candidatas medidas, con sus `window_lengths` ya calculadas y el
+motivo de cada descarte, en [`docs/ranking_candidatas.md`](docs/ranking_candidatas.md).
+
+---
 
 ## Estructura
 
 ```
 assets/      generador del banner y el fragmento de envolvente que usa
 audio/       los mp3 (ignorados por git: 145 MB de terceros)
-datos/       las series extraídas (ignoradas: se regeneran con 02)
-docs/        plan de trabajo, ranking de candidatas, referencias, enunciado
-notebooks/   00 es el código base del profesor; el resto es el trabajo
+datos/       las series extraídas (ignoradas: se regeneran con el script 02)
+docs/        ficha del dataset, plan de trabajo, ranking, referencias, enunciado
+notebooks/   00 es el código base del profesor; 01 es el trabajo
 reports/     figuras y tablas generadas
-scripts/     la cadena de selección y extracción del dataset
+scripts/     la cadena de selección, extracción y análisis del dataset
 ```
 
-## Reproducir la cadena del dataset
+## Reproducir
 
 ```bash
 pip install -r requirements.txt
@@ -74,7 +198,11 @@ python -P 01_descargar_audio.py --todas --ronda2   # 17 pistas desde Jamendo, ~1
 python -P 03_comparar_candidatas.py                # mide y rankea las 17
 python -P 02_extraer_serie.py ../audio/track_1373035.mp3   # genera el CSV
 python -P 05_contenido_musical.py                  # armonía, timbre, correlación con rezago
-python -P 06_elegir_ventanas.py                    # los 3 largos de ventana desde la ACF
+python -P 06_elegir_ventanas.py                    # los 3 largos, desde la ACF
+python -P 08_prueba_serie_tiempo.py                # la prueba del barajado
+python -P 07_figura_variables.py                   # figuras explicativas
+python -P 09_figura_ventanas.py
+python -P 10_figura_secciones.py
 ```
 
 Se usa `python -P` y no `-I`: `-P` evita cargar módulos desde el directorio de trabajo, que
@@ -83,18 +211,21 @@ es la protección que importa, sin excluir el *site-packages* de usuario donde v
 
 ### El audio no se versiona
 
-Las 17 pistas son Creative Commons de Jamendo y no nos corresponde redistribuirlas. El
-script las vuelve a bajar desde la fuente. Lo mismo con los CSV: se regeneran.
+Las 17 pistas son Creative Commons de Jamendo y la licencia de la elegida es **CC BY-NC-ND**,
+cuya cláusula *nd* prohíbe distribuir obras derivadas. Ni el audio ni las series extraídas
+se versionan: los scripts los regeneran desde la fuente.
+
+---
 
 ## Cómo se eligió la pista: cinco criterios, cuatro corregidos
 
 Se auditaron de oído y se midieron 17 candidatas. El criterio falló y se corrigió cuatro
-veces, y cada corrección está escrita en el código:
+veces, y cada corrección está documentada en el código:
 
 1. **Oído** — descarta lo plano, pero no distingue "tiene batería" de "tiene batería
    métricamente regular".
-2. **ACF cruda** — engañosa: premia señales sostenidas. *Aurora Borealis* salió primera con
-   0,776 teniendo la ACF alta en *todos* los rezagos y ningún pico real.
+2. **ACF cruda** — engañosa: premia señales sostenidas. Una pista salió primera con 0,776
+   teniendo la ACF alta en *todos* los rezagos y ningún pico real.
 3. **Prominencia sobre el fondo local** — mide estructura rítmica de verdad.
 4. **Período por suma armónica** — corrige a `librosa.beat_track`, que erraba el compás por
    2 pasos y hacía caer la medición de la frase dentro de un valle.
@@ -106,4 +237,5 @@ quedaron todas en la mitad inferior del ranking.
 
 ## Referencias
 
-En [`docs/REFERENCIAS.md`](docs/REFERENCIAS.md), con la indicación de dónde se usa cada una.
+En [`docs/REFERENCIAS.md`](docs/REFERENCIAS.md), 20 entradas con DOI y la indicación de
+dónde se usa cada una.
