@@ -38,9 +38,36 @@ durante los próximos dos segundos**.
 
 ### Para qué sirve
 
-El pico de energía lo genera la música, no el sistema. El sistema no lo produce ni lo
-evita: lo que hace es **prepararse para recibirlo**. Y prepararse lleva tiempo, así que la
-cadena es siempre la misma:
+Pensemos en un sistema concreto: el **control automático de ganancia** de una consola de
+sonido en vivo. Su trabajo es bajar el volumen cuando viene un golpe demasiado fuerte,
+porque si la señal supera el nivel máximo del equipo se recorta, suena distorsionada y
+puede dañar los parlantes.
+
+El golpe lo genera la música. El control no lo produce ni puede evitarlo: lo único que
+puede hacer es **prepararse**, y prepararse lleva tiempo. El volumen tiene que estar ya
+bajado cuando el golpe llega.
+
+Ahí está el problema. Si el control espera a detectar el golpe para empezar a bajar, el
+golpe ya salió distorsionado, porque **la detección ocurre necesariamente después del
+evento**.
+
+```
+ahora                        viene un golpe fuerte en 0,2 s
+  │                                     │
+  ├── el modelo lo pronostica           │
+  ├── se decide bajar 6 dB              │
+  ├── el volumen empieza a bajar        │
+  │                                     │
+  └─────────────────────────────────────┴── el golpe llega con el volumen
+                                            ya bajo: no satura
+```
+
+Con un pronóstico la decisión se toma antes: *empezar a bajar ahora, porque en dos décimas
+viene un pico de esta magnitud*. Es lo mismo que **frenar antes de una curva**: lo útil no
+es enterarse de que hay una curva, es poder frenar a tiempo.
+
+La cadena es siempre la misma, y vale para cualquier sistema que deba responder a la música
+en tiempo real:
 
 ```
 pronóstico  →  decisión  →  acción  →  efecto
@@ -51,26 +78,14 @@ La predicción no se usa para **saber** algo, se usa para **decidir** algo que t
 estar hecho antes de que el evento ocurra. Sin el primer eslabón, los otros tres arrancan
 tarde.
 
-El caso más claro es el **control automático de ganancia**, que es lo que evita que un
-golpe fuerte sature la señal. Para que funcione, el volumen tiene que estar **ya bajado**
-cuando el golpe llega, y bajarlo toma tiempo. Si el sistema espera a detectar el golpe para
-empezar a bajar, el golpe ya salió distorsionado. Con un pronóstico la decisión se toma
-antes: *empezar a bajar ahora, porque en dos décimas viene un pico de esta magnitud*.
+Que el problema es real lo confirma cómo lo resolvió la industria. Los compresores de
+estudio **retrasan la señal** unos milisegundos, lo que se llama *lookahead*, para ver el
+pico antes de que llegue al oyente. O sea que la solución existente también necesita
+conocer el futuro, solo que lo consigue haciendo esperar al oyente. En vivo eso no se
+puede, y queda predecir.
 
-Es lo mismo que **frenar antes de una curva**. Lo útil no es enterarse de que hay una
-curva, es poder frenar a tiempo.
-
-El **acompañamiento automático** tiene la misma estructura: para que su nota caiga en el
-mismo instante que la del músico, hay que decidir y ejecutar antes.
-
-Que esto es así lo confirma cómo lo resolvió la industria. Los compresores de estudio
-**retrasan la señal** unos milisegundos, lo que se llama *lookahead*, para ver el pico
-antes de que llegue al oyente. O sea que la solución existente también necesita conocer el
-futuro, solo que lo consigue haciendo esperar al oyente. En vivo eso no se puede, y queda
-predecir.
-
-Acá no se construye ninguna de esas aplicaciones. El trabajo se queda en el problema de
-pronóstico que todas tienen debajo.
+Acá no se construye ese sistema. El trabajo se queda en el problema de pronóstico que tiene
+debajo.
 
 ### Lo que NO es
 
