@@ -38,9 +38,18 @@ durante los próximos dos segundos**.
 
 ### Para qué sirve
 
-El pico de energía lo genera la música, no el sistema. Lo que el sistema tiene que hacer es
-**actuar antes de que llegue**, y ahí es donde la predicción sirve: alimenta una decisión
-que hay que tomar ahora para que surta efecto después.
+El pico de energía lo genera la música, no el sistema. El sistema no lo produce ni lo
+evita: lo que hace es **prepararse para recibirlo**. Y prepararse lleva tiempo, así que la
+cadena es siempre la misma:
+
+```
+pronóstico  →  decisión  →  acción  →  efecto
+   ahora         ahora      ahora      después
+```
+
+La predicción no se usa para **saber** algo, se usa para **decidir** algo que tiene que
+estar hecho antes de que el evento ocurra. Sin el primer eslabón, los otros tres arrancan
+tarde.
 
 El caso más claro es el **control automático de ganancia**, que es lo que evita que un
 golpe fuerte sature la señal. Para que funcione, el volumen tiene que estar **ya bajado**
