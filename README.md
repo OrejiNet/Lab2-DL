@@ -101,8 +101,23 @@ Una grabación es lo mismo: una magnitud medida de forma continua en un punto.
 Y es lo que **exige la partición cronológica**. Al pegar varias pistas, el orden pasa a ser
 el que uno eligió al pegarlas, y en cada costura aparece un salto que el modelo leería como
 un evento musical real. Con una sola grabación el tramo de prueba son literalmente los
-últimos dos minutos: el futuro del tramo de entrenamiento. El código inicial hace lo mismo,
-porque Jena Climate es **una** estación meteorológica y no un promedio de varias.
+últimos dos minutos: el futuro del tramo de entrenamiento.
+
+El código inicial hace lo mismo. Jena Climate no es "el clima" en general: es una estación
+meteorológica concreta, en Jena, registrando de forma continua entre 2009 y 2016. Puesto al
+lado, el paralelo es exacto:
+
+| | Jena Climate | Esta grabación |
+|---|---|---|
+| Fuente | una estación | una grabación |
+| Tramo | continuo, 2009–2016 | continuo, 14 minutos |
+| Muestreo | cada 10 minutos | cada 23,22 ms |
+| Registros | ~420.000 | 36.517 |
+| Variables | 14 del mismo instante | 16 del mismo instante |
+| Objetivo | temperatura | energía |
+| Exógenas | presión, humedad, viento | centroide, `zcr`, `rolloff` |
+
+Lo único que cambia de verdad es la frecuencia de muestreo.
 
 El precio es que los resultados describen esta grabación y no el jazz en general. Está
 declarado como la limitación principal en la [ficha del dataset](docs/ficha_dataset.md).
