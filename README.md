@@ -38,54 +38,38 @@ durante los próximos dos segundos**.
 
 ### Para qué sirve
 
-Pensemos en un sistema concreto: el **control automático de ganancia** de una consola de
-sonido en vivo. Su trabajo es bajar el volumen cuando viene un golpe demasiado fuerte,
-porque si la señal supera el nivel máximo del equipo se recorta, suena distorsionada y
-puede dañar los parlantes.
+Pensemos en una puesta en escena. Estoy tocando la guitarra y atrás hay una batería. Cuando
+llega el estribillo el baterista pega más fuerte y la guitarra queda tapada, así que
+alguien tiene que compensar: subir la guitarra o bajar la batería para que se siga
+escuchando todo.
 
-El golpe lo genera la música. El control no lo produce ni puede evitarlo: lo único que
-puede hacer es **prepararse**, y prepararse lleva tiempo. El volumen tiene que estar ya
-bajado cuando el golpe llega.
-
-Ahí está el problema. Si el control espera a detectar el golpe para empezar a bajar, el
-golpe ya salió distorsionado, porque **la detección ocurre necesariamente después del
-evento**.
+Hacer eso automáticamente choca con un problema de tiempo. Si el sistema espera a oír que
+la batería subió, actúa cuando la guitarra **ya quedó tapada**. Y mover el volumen no es
+instantáneo, así que el ajuste tiene que estar hecho cuando el golpe llega, no después.
 
 ```
-ahora                        viene un golpe fuerte en 0,2 s
+ahora                        viene un pasaje fuerte en 2 s
   │                                     │
   ├── el modelo lo pronostica           │
-  ├── se decide bajar 6 dB              │
-  ├── el volumen empieza a bajar        │
+  ├── se decide compensar               │
+  ├── el volumen empieza a moverse      │
   │                                     │
-  └─────────────────────────────────────┴── el golpe llega con el volumen
-                                            ya bajo: no satura
+  └─────────────────────────────────────┴── el pasaje llega con la mezcla
+                                            ya equilibrada
 ```
 
-Con un pronóstico la decisión se toma antes: *empezar a bajar ahora, porque en dos décimas
-viene un pico de esta magnitud*. Es lo mismo que **frenar antes de una curva**: lo útil no
-es enterarse de que hay una curva, es poder frenar a tiempo.
+Con un pronóstico la decisión se toma antes. Es lo mismo que **frenar antes de una curva**:
+lo útil no es enterarse de que hay una curva, es poder frenar a tiempo. La predicción no
+sirve para **saber** algo, sirve para **decidir** algo que tiene que estar hecho antes de
+que el evento ocurra.
 
-La cadena es siempre la misma, y vale para cualquier sistema que deba responder a la música
-en tiempo real:
-
-```
-pronóstico  →  decisión  →  acción  →  efecto
-   ahora         ahora      ahora      después
-```
-
-La predicción no se usa para **saber** algo, se usa para **decidir** algo que tiene que
-estar hecho antes de que el evento ocurra. Sin el primer eslabón, los otros tres arrancan
-tarde.
-
-Que el problema es real lo confirma cómo lo resolvió la industria. Los compresores de
-estudio **retrasan la señal** unos milisegundos, lo que se llama *lookahead*, para ver el
-pico antes de que llegue al oyente. O sea que la solución existente también necesita
-conocer el futuro, solo que lo consigue haciendo esperar al oyente. En vivo eso no se
-puede, y queda predecir.
+Que el problema es real lo confirma cómo se resuelve hoy en estudio: los compresores
+**retrasan la señal** unos milisegundos, lo que se llama *lookahead*, para ver lo que viene
+antes de que llegue al oyente. O sea que la solución existente también necesita conocer el
+futuro, solo que lo consigue haciendo esperar. En vivo eso no se puede.
 
 Acá no se construye ese sistema. El trabajo se queda en el problema de pronóstico que tiene
-debajo.
+debajo: anticipar cuánta energía viene, a partir de la historia reciente.
 
 ### Lo que NO es
 
