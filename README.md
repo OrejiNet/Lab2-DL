@@ -175,7 +175,17 @@ siempre el mismo; lo que cambia entre configuraciones es cuánto pasado mira.
 
 Los tres largos **no se eligieron a mano**: son los tres picos más prominentes de la
 autocorrelación de la señal, exigiendo separación de al menos 3× entre ellos
-(`scripts/06_elegir_ventanas.py`). Sus prominencias sobre el fondo local son +0,374, +0,346
+(`scripts/06_elegir_ventanas.py`).
+
+> **Qué es la autocorrelación.** Es un concepto de series de tiempo, no musical: se
+> correlaciona la serie consigo misma desplazada *k* pasos, para todos los rezagos. Si hay
+> un golpe cada 86 pasos, la energía de ahora se parece a la de hace 86 pasos y aparece un
+> pico en ese rezago.
+>
+> Lo relevante es que **el cálculo no sabe nada de música**. Solo compara la serie consigo
+> misma. Que sus picos caigan en uno, tres y nueve compases es la evidencia de que la
+> estructura métrica está en los datos, no que se la haya impuesto al elegir los
+> parámetros. Sus prominencias sobre el fondo local son +0,374, +0,346
 y +0,359, casi iguales, lo que hace que los tres estén igual de bien sustentados.
 
 Esa comparación **es** el experimento central. Con 2 segundos el modelo ve un compás: puede
