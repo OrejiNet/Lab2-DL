@@ -78,18 +78,20 @@ lo que el modelo aprende es el *groove* de esa pieza.
 
 ### Por qué una sola grabación
 
-Las series que sugiere el enunciado son todas de una sola fuente: demanda eléctrica,
-caudales, calidad del aire, telemetría de un sensor. Ninguna es la concatenación de varias.
-Una grabación es lo mismo: una magnitud medida de forma continua en un punto.
+**La razón es la partición cronológica**, que el enunciado exige. Al concatenar varias
+pistas, el orden deja de ser el del tiempo y pasa a ser el que uno eligió al pegarlas, que
+es arbitrario. Y en cada unión aparece un salto brusco que el modelo leería como un evento
+musical real, cuando en realidad es solo la costura. Con una sola grabación nada de eso
+ocurre: el tramo de prueba son literalmente los últimos dos minutos, el futuro del tramo de
+entrenamiento.
 
-Y es lo que **exige la partición cronológica**. Al pegar varias pistas, el orden pasa a ser
-el que uno eligió al pegarlas, y en cada costura aparece un salto que el modelo leería como
-un evento musical real. Con una sola grabación el tramo de prueba son literalmente los
-últimos dos minutos: el futuro del tramo de entrenamiento.
+**No es una excepción inventada para este caso.** Las series que sugiere el enunciado son
+todas de una sola fuente —demanda eléctrica, caudales, calidad del aire, telemetría de un
+sensor— y ninguna concatena mediciones de lugares distintos. El dataset de demostración del
+código inicial tampoco: Jena Climate no es "el clima" en general, es una estación
+meteorológica concreta, en Jena, registrando de forma continua entre 2009 y 2016.
 
-El código inicial hace lo mismo. Jena Climate no es "el clima" en general: es una estación
-meteorológica concreta, en Jena, registrando de forma continua entre 2009 y 2016. Puesto al
-lado, el paralelo es exacto:
+Puesto al lado, el paralelo es exacto:
 
 | | Jena Climate | Esta grabación |
 |---|---|---|
