@@ -33,7 +33,12 @@ PISTAS = {
 
 # Pista reservada entera para la prueba externa. El modelo no la ve nunca,
 # asi que aca no puede haber repeticion desde el entrenamiento.
-RESERVADA = {"track_1369655": "Aurora Borealis"}
+#
+# Es de OTRO artista a proposito: si las conclusiones valieran solo para John
+# Russell, esta prueba lo mostraria. Es ademas la mas ritmica de las 17
+# candidatas medidas (prominencias +0,444 / +0,428 / +0,407), asi que si el
+# modelo aprendio estructura metrica, aca tiene donde demostrarlo.
+RESERVADA = {"track_1088103": "Sera d'Ottobre (Angus)"}
 
 # Compas medido en cada pista (primer pico prominente de su autocorrelacion).
 # Son distintos porque los tempos lo son: 120, 60, 60 y 45 BPM.
@@ -41,7 +46,7 @@ COMPAS = {
     "track_1373035": 86,
     "track_1373037": 172,
     "track_1369712": 172,
-    "track_1369655": 230,
+    "track_1088103": 94,
 }
 
 # El horizonte se fija en TIEMPO, no en compases: pronosticar los proximos
@@ -162,7 +167,7 @@ if __name__ == "__main__":
     H = 86
     print(f"{'L':>6} {'segundos':>9} {'train':>9} {'val':>8} {'test':>8}")
     print("-" * 72)
-    for L in (86, 689, 2067):
+    for L in (172, 689, 2067):
         f = []
         for tramo in ("train", "val", "test"):
             X, Y, _ = d.ventanas(tramo, L, H)
@@ -176,3 +181,9 @@ if __name__ == "__main__":
     for p, c in collections.Counter(origen).items():
         print(f"    {d.pistas[p]:18} {c:7,} ventanas")
     print(f"    X {X.shape}   Y {Y.shape}")
+
+    print()
+    print("  pista reservada (prueba externa, nunca vista en entrenamiento):")
+    for L in (172, 689, 2067):
+        Xe, Ye, _ = d.externa(L, H)
+        print(f"    L {L:5d}  ->  {len(Xe):7,} ventanas")

@@ -136,12 +136,23 @@ sube de 0,626 a **0,815**. El tramo de prueba era blando por dos razones indepen
 | Menage A Trois | 36.517 | 14,13 | train 70 / val 15 / prueba interna 15 |
 | On The Take | 39.937 | 15,46 | train 70 / val 15 / prueba interna 15 |
 | Bohemian Grove | 36.166 | 14,00 | train 70 / val 15 / prueba interna 15 |
-| **Aurora Borealis** | 60.621 | 23,46 | **reservada entera para prueba externa** |
+| **Sera d'Ottobre** (Angus) | 47.372 | 18,33 | **reservada entera para prueba externa** |
 
 Cada pista se corta en orden cronológico, así que dentro de cada una el tramo de prueba
-sigue siendo su futuro. *Aurora Borealis* no se usa nunca en entrenamiento, de modo que ahí
+sigue siendo su futuro. *Sera d'Ottobre* no se usa nunca en entrenamiento, de modo que ahí
 **no puede haber repetición**: la diferencia entre ambas pruebas mide la fuga en vez de solo
 declararla.
+
+La pista reservada es **de otro artista a propósito**. Si las conclusiones valieran solo
+para John Russell, esta prueba lo mostraría. Y es la más rítmica de las 17 candidatas
+medidas (prominencias +0,444 / +0,428 / +0,407, las tres parejas), así que si el modelo
+aprendió estructura métrica, ahí tiene dónde demostrarlo.
+
+Un detalle que conviene mirar antes de los resultados: su vara ingenua es **0,825**, muy
+por encima de las internas. Ser rítmica no la hace fácil — repetir el compás anterior
+funciona mal ahí, porque la pieza varía mucho de compás a compás. Es decir que hay
+estructura que aprender *y* margen donde demostrarlo, que es exactamente lo que se busca
+de una prueba externa.
 
 El escalador se ajusta **solo con los tramos de entrenamiento** de las tres primeras, y la
 pista reservada se escala con ese mismo escalador.
@@ -256,11 +267,11 @@ concreto.
 
 **Ventanas resultantes**, sin que ninguna cruce un borde de pista ni de tramo:
 
-| L | Segundos | Train | Val | Prueba interna |
-|---|---|---|---|---|
-| 172 | 3,99 | 78.061 | 16.120 | 16.126 |
-| 689 | 16,00 | 76.510 | 14.569 | 14.575 |
-| 2067 | 48,00 | 72.376 | 10.435 | 10.441 |
+| L | Segundos | Train | Val | Prueba interna | Prueba externa |
+|---|---|---|---|---|---|
+| 172 | 3,99 | 78.061 | 16.120 | 16.126 | 47.115 |
+| 689 | 16,00 | 76.510 | 14.569 | 14.575 | 46.598 |
+| 2067 | 48,00 | 72.376 | 10.435 | 10.441 | 45.220 |
 
 ---
 
@@ -297,7 +308,7 @@ interpretar.
 | Partición | 70/15/15 cronológica **dentro de cada pista** | más una pista reservada entera |
 | Datos | 112.620 pasos = 43,6 min (3 pistas) | antes: 36.517 = 14,1 min |
 | Vara interna | 0,626 / 0,362 / 0,284 según la pista | la dificultad varía 2,2× entre ellas |
-| Vara externa | **0,264** (Aurora Borealis) | ingenua estacional, sin repetición posible |
+| Vara externa | **0,825** (Sera d'Ottobre) | otro artista, sin repetición posible |
 
 La selección del dataset está en [`docs/plan_trabajo.md`](docs/plan_trabajo.md), y el
 ranking completo de las 17 candidatas medidas, con sus `window_lengths` ya calculadas y el

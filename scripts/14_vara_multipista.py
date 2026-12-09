@@ -23,9 +23,9 @@ FPS = SR / HOP
 DATOS = Path(__file__).resolve().parent.parent / "datos"
 H = 86
 COMPAS = {"track_1373035": 86, "track_1373037": 172,
-          "track_1369712": 172, "track_1369655": 230}
+          "track_1369712": 172, "track_1088103": 94}
 NOMBRE = {"track_1373035": "Menage A Trois", "track_1373037": "On The Take",
-          "track_1369712": "Bohemian Grove", "track_1369655": "Aurora Borealis"}
+          "track_1369712": "Bohemian Grove", "track_1088103": "Sera d'Ottobre"}
 CONTAMINADOS = {"track_1373035": [(13.08, 14.13)], "track_1369712": [(11.89, 12.70)]}
 
 
@@ -73,7 +73,7 @@ if __name__ == "__main__":
                   f"    <- {min(pe2,es2)-min(pe,es):+.3f}")
 
     print()
-    p = "track_1369655"
+    p = "track_1088103"
     rms = pd.read_csv(DATOS / f"{p}.csv", index_col=0)["rms"].values
     sigma = rms.std()
     pe, es, k = varas(rms, COMPAS[p], COMPAS[p], len(rms), sigma)
@@ -82,5 +82,5 @@ if __name__ == "__main__":
     print()
     print("=" * 78)
     print(f"  vara interna (promedio de las tres)  {np.mean(filas):.3f}")
-    print(f"  vara externa (Bohemian Grove)        {min(pe, es):.3f}")
+    print(f"  vara externa (Sera d'Ottobre)         {min(pe, es):.3f}")
     print(f"  la anterior, sobre una sola pista    0,558")
