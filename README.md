@@ -138,9 +138,14 @@ ingenua pasa a ser peor que la media. Toda la ventaja venía del orden temporal.
 
 Hay dos indicios más que apuntan a lo mismo. La **autocorrelación** no decae sin más: tiene
 picos en rezagos concretos, lo que significa que la dependencia con el pasado se concentra
-en escalas determinadas y no es una suavidad general de la señal. Y la prueba **ADF**
-rechaza la hipótesis de raíz unitaria en las cuatro variables (`rms`, `centroide`, `zcr`,
-`rolloff`), lo que descarta que esa dependencia sea solo el efecto de una deriva.
+en escalas determinadas y no es una suavidad general de la señal.
+
+Y la prueba **ADF** rechaza la hipótesis de raíz unitaria en las cuatro variables (`rms`,
+`centroide`, `zcr`, `rolloff`): la serie **no se aleja sin volver**, como haría el precio de
+una acción, sino que su nivel se mantiene estable. Eso importa porque una serie que se aleja
+así también *parece* depender de su pasado, pero por una razón falsa: cada valor se parece
+al anterior solo porque el conjunto se desplaza despacio, sin que haya ninguna estructura
+que se repita.
 
 Se reproduce con `python -P scripts/08_prueba_serie_tiempo.py`.
 
