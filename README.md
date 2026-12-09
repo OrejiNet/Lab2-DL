@@ -136,6 +136,12 @@ La ingenua temporal reduce el error un **30 %**. El control es barajar la misma 
 que conserva media, varianza y distribución y **solo destruye el orden**: barajada, la
 ingenua pasa a ser peor que la media. Toda la ventaja venía del orden temporal.
 
+Hay dos indicios más que apuntan a lo mismo. La **autocorrelación** no decae sin más: tiene
+picos en rezagos concretos, lo que significa que la dependencia con el pasado se concentra
+en escalas determinadas y no es una suavidad general de la señal. Y la prueba **ADF**
+rechaza la hipótesis de raíz unitaria en las cuatro variables (`rms`, `centroide`, `zcr`,
+`rolloff`), lo que descarta que esa dependencia sea solo el efecto de una deriva.
+
 Se reproduce con `python -P scripts/08_prueba_serie_tiempo.py`.
 
 ---
@@ -213,9 +219,12 @@ sobre un caso concreto.
 ![Secciones y desplazamiento](reports/figures/secciones_y_desplazamiento.png)
 
 La pieza cambia de sección en el **minuto 9,59**, con un salto de **0,93 σ** en la energía
-media. La frontera entrenamiento/validación cae **18 segundos después**, así que el
-entrenamiento se queda casi entero con la sección tranquila y la validación entera con la
-fuerte: un desplazamiento de **+1,60 σ**.
+media. La frontera entrenamiento/validación cae en el minuto 9,89, **18 segundos después**,
+que en la unidad de la serie son 775 pasos.
+
+La consecuencia es que de los 9,89 minutos de entrenamiento, solo los últimos 18 segundos
+—un **3 %**— pertenecen a la sección fuerte. El modelo entrena con la parte tranquila y se
+valida entera con la otra: un desplazamiento de **+1,60 σ**.
 
 El tramo de prueba, además, cruza **otra** frontera de sección (−2,10 σ) y termina con el
 fundido final, un régimen de energía casi nula que el modelo nunca vio entrenando.
