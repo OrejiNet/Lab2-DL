@@ -233,7 +233,7 @@ Todas salen del mismo audio, una por frame de 23 ms.
 | `croma_00` … `croma_11` | energía por clase de altura | exógenas — armonía |
 
 Mínimo de la pauta: ≥ 2 variables. Hay 16. Se parte con 4 (`rms`, `centroide`, `zcr`,
-`rolloff`) y el croma queda disponible para la extensión.
+`rolloff`) y el croma queda fuera, como candidato a la extensión (sección 8).
 
 ---
 
@@ -357,17 +357,64 @@ serían demasiado parecidos y el experimento no mediría nada.
 
 ## 8. Extensión (una, por ser grupo de 1)
 
-**Atención vs. autocorrelación.** Extraer los pesos de atención del Transformer
-(`self_attn(..., need_weights=True)`) y superponerlos sobre la ACF de la serie. Hipótesis:
-la atención se concentra en los rezagos donde la ACF tiene picos — 24 y 96 —, es decir que
-el modelo redescubre el pulso y el compás por su cuenta.
+Hay dos candidatas. La decisión está pendiente y depende del cómputo disponible.
 
-El código inicial ya calcula la ACF y ya construye el Transformer, y el resultado es una
-figura que se interpreta sola. Suplente si se complica: intervalos de predicción con
-pérdida por cuantiles y su cobertura real.
+### Opción A — El croma como contexto armónico  *(recomendada)*
+
+Añadir las 12 variables de croma a las exógenas, pasando de 4 a 16 features, y medir si el
+pronóstico de energía mejora.
+
+Lo que hace fuerte a esta opción es que **la hipótesis no es «más variables ayudan»**, que
+sería trivial y probablemente falsa, sino una predicción específica que sale del EDA:
+
+> La ACF del croma tiene su pico en el rezago **688** (ocho compases), mientras la de `rms`
+> los tiene en 86, 258 y 775. La armonía y la batería se repiten en escalas distintas.
+> Por lo tanto el croma debería ayudar **solo cuando la ventana alcanza a contener su
+> ciclo**: con L = 86 y L = 258 el ciclo armónico no entra, con L = 775 sí.
+
+**Predicción falsable:** el croma mejora el RMSE en L = 775 y no hace nada en L = 86 ni en
+L = 258. Si mejora parejo en los tres, la explicación no es armónica sino simple aumento de
+capacidad; si no mejora en ninguno, la armonía no informa a la energía en esta pieza.
+
+La extensión queda así atada al eje del experimento central, el largo de ventana, en vez de
+ser un añadido lateral. Y justifica haber extraído el croma.
+
+**Costo:** no hace falta repetir las 15 corridas. Basta la arquitectura ganadora de la Fase
+B en los tres largos, con y sin croma: **6 entrenamientos**. En CPU son unas 3,2 h; en GPU,
+minutos.
+
+### Opción B — Atención contra autocorrelación
+
+Extraer los pesos de atención del Transformer (`self_attn(..., need_weights=True)`) y
+superponerlos sobre la ACF de la serie. Hipótesis: la atención se concentra en los rezagos
+donde la ACF tiene picos, **86, 258 y 775**, es decir que el modelo redescubre por su cuenta
+la estructura métrica de la pieza.
+
+**Costo: cero entrenamientos.** Reutiliza el Transformer ya entrenado en la Fase B, y el
+código base ya calcula la ACF.
+
+**Debilidad:** es descriptiva. Produce una figura que se interpreta sola, pero no un número
+ni una decisión. Confirmar que el modelo aprendió la periodicidad es satisfactorio y no
+cambia nada de lo que sigue.
+
+### Cómo decidir
+
+| | A — croma | B — atención |
+|---|---|---|
+| Entrenamientos extra | 6 | 0 |
+| Costo en CPU | ~3,2 h | minutos |
+| Resultado | una cifra y una hipótesis que se confirma o se refuta | una figura |
+| Justifica el croma extraído | sí | no |
+| Atada al experimento central | sí, por el largo de ventana | tangencialmente |
+
+Si se instala CUDA, **A** sin discusión. Si hay que quedarse en CPU y el presupuesto de
+cómputo queda ajustado después de la Fase E, **B** es la salida honesta y en ese caso hay
+que corregir las cinco menciones que prometen el croma para la extensión.
+
+*Suplente si ambas se complican:* intervalos de predicción con pérdida por cuantiles y su
+cobertura real sobre el tramo de prueba.
 
 ---
-
 ## 9. Calendario
 
 | Día | Fecha | Tarea | Estado |

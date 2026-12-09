@@ -90,7 +90,8 @@ exige haber aprendido el patrón rítmico, sin necesidad de etiquetarlo a mano.
 ## Variables
 
 Se extraen **16** descriptores y el modelo usa **4**. Los 12 restantes son el croma y
-quedan disponibles para la extensión.
+quedan fuera del conjunto inicial y son candidatos a la extensión (ver `plan_trabajo.md`,
+sección 8).
 
 Las cuatro que entran al modelo **no son cuatro sensores distintos**: son cuatro formas de
 medir **el mismo instante de audio**. La analogía es una estación meteorológica, que en un
@@ -102,7 +103,7 @@ mismo momento registra temperatura, presión y humedad.
 | `centroide` | Dónde está el centro de gravedad del espectro. Alto = brillante (platillos, piano agudo); bajo = oscuro (bajo, bombo). | Hz | exógena |
 | `zcr` | Cuántas veces la onda cruza el cero. Alto en sonidos ruidosos o percusivos; bajo en notas sostenidas. | proporción, 0 a 1 | exógena |
 | `rolloff` | Frecuencia bajo la cual está el 85 % de la energía. Hasta dónde llega el contenido agudo. | Hz | exógena |
-| `croma_00` … `croma_11` | Energía en cada clase de altura (do, do♯, re, …), sumando todas las octavas. Es, en la práctica, qué acorde suena. | proporción | para la extensión |
+| `croma_00` … `croma_11` | Energía en cada clase de altura (do, do♯, re, …), sumando todas las octavas. Es, en la práctica, qué acorde suena. | proporción | candidato a la extensión |
 
 ![Las cuatro variables sobre un tramo de 8 segundos](../reports/figures/variables_explicadas.png)
 
@@ -116,7 +117,7 @@ objetivo. La correlación con rezago entre cada una y `rms` llega a |r| = 0,24 c
 adelantos de hasta 3,85 s, lo que significa que un cambio de timbre precede a un cambio de
 energía y el modelo tiene de dónde agarrarse.
 
-El croma queda fuera de las features iniciales y disponible para la extensión. Su ACF tiene
+El croma queda fuera de las features iniciales. Su ACF tiene
 un pico de +0,623 en 688 pasos, ocho compases: la progresión armónica se repite en una
 escala distinta a la de la batería.
 
