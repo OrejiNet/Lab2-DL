@@ -25,6 +25,10 @@ checkpoints/**
 # ---- Reportes generados ----
 reports/figures/**
 !reports/figures/.gitkeep
+# Excepcion: la figura que explica que mide cada variable. La ficha del dataset
+# la referencia, asi que tiene que viajar con el repositorio o el enlace queda
+# roto en GitHub. Se regenera con scripts/07_figura_variables.py.
+!reports/figures/variables_explicadas.png
 reports/tables/**
 !reports/tables/.gitkeep
 

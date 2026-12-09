@@ -89,13 +89,27 @@ exige haber aprendido el patrón rítmico, sin necesidad de etiquetarlo a mano.
 
 ## Variables
 
-| Variable | Qué mide | Rol |
-|---|---|---|
-| `rms` | energía de la señal en el frame | **objetivo** |
-| `centroide` | centroide espectral, el "brillo" del timbre | exógena |
-| `rolloff` | frecuencia bajo la cual está el 85 % de la energía | exógena |
-| `zcr` | tasa de cruces por cero, proxy de contenido percusivo | exógena |
-| `croma_00` … `croma_11` | energía por clase de altura (do, do♯, re, …) | disponibles |
+Se extraen **16** descriptores y el modelo usa **4**. Los 12 restantes son el croma y
+quedan disponibles para la extensión.
+
+Las cuatro que entran al modelo **no son cuatro sensores distintos**: son cuatro formas de
+medir **el mismo instante de audio**. La analogía es una estación meteorológica, que en un
+mismo momento registra temperatura, presión y humedad.
+
+| Variable | Qué mide, en concreto | Unidad | Rol |
+|---|---|---|---|
+| `rms` | Cuán fuerte suena. Sube con cada golpe, baja en los silencios. | amplitud, 0 a 1 | **objetivo** |
+| `centroide` | Dónde está el centro de gravedad del espectro. Alto = brillante (platillos, piano agudo); bajo = oscuro (bajo, bombo). | Hz | exógena |
+| `zcr` | Cuántas veces la onda cruza el cero. Alto en sonidos ruidosos o percusivos; bajo en notas sostenidas. | proporción, 0 a 1 | exógena |
+| `rolloff` | Frecuencia bajo la cual está el 85 % de la energía. Hasta dónde llega el contenido agudo. | Hz | exógena |
+| `croma_00` … `croma_11` | Energía en cada clase de altura (do, do♯, re, …), sumando todas las octavas. Es, en la práctica, qué acorde suena. | proporción | para la extensión |
+
+![Las cuatro variables sobre un tramo de 8 segundos](../reports/figures/variables_explicadas.png)
+
+La figura las muestra alineadas sobre los mismos 8 segundos. En el segundo 2,8 la energía
+salta y las otras tres caen a la vez: entra la base rítmica —bajo y bombo, que son
+graves— y el centro de gravedad del espectro se desploma. Se genera con
+`scripts/07_figura_variables.py`.
 
 Las tres exógenas no se incluyen por costumbre sino porque se verificó que **anticipan** al
 objetivo. La correlación con rezago entre cada una y `rms` llega a |r| = 0,24 con
