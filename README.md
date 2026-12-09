@@ -73,50 +73,81 @@ debajo: anticipar cuánta energía viene, a partir de la historia reciente.
 
 ### Lo que NO es
 
-No genera música ni compone. Y no es un modelo general de jazz: es **una sola grabación**, y
-lo que el modelo aprende es el *groove* de esa pieza.
+No genera música ni compone. Pronostica una magnitud continua, no notas.
 
-### Por qué una sola grabación
+### Por qué cuatro pistas y no una
 
-**La razón es la partición cronológica**, que el enunciado exige. Al concatenar varias
-pistas, el orden deja de ser el del tiempo y pasa a ser el que uno eligió al pegarlas, que
-es arbitrario. Y en cada unión aparece un salto brusco que el modelo leería como un evento
-musical real, cuando en realidad es solo la costura.
+La primera versión de este trabajo usaba **una sola grabación**. El argumento era que la
+partición cronológica exige continuidad, y que concatenar pistas crea costuras falsas donde
+el orden lo elige uno. Lo segundo sigue siendo cierto. Lo primero resultó ser un falso
+dilema: **no hace falta concatenar**.
 
-Con una sola grabación nada de eso ocurre. La grabación dura 14,13 minutos y la partición
-es 70/15/15, de modo que cada tramo es un intervalo continuo de la pieza:
+Las ventanas se arman *dentro* de cada pista y ninguna cruza de una a otra, así que el
+modelo nunca ve una unión. Lo que se junta son las ventanas, no las series
+([`scripts/12_dataset_multipista.py`](scripts/12_dataset_multipista.py)).
 
-| Tramo | Pasos | Minutos | Desde → hasta |
+El cambio lo motivó una observación del profesor, y lo confirmaron dos mediciones.
+
+#### Los picos no eran de la música, eran de la canción
+
+Si la estructura métrica que justifica los largos de ventana fuera propia de una sola pista,
+las conclusiones hablarían de esa canción y no de las arquitecturas. Medí la autocorrelación
+en las ocho pistas extraídas
+([`scripts/11_diagnostico_profesor.py`](scripts/11_diagnostico_profesor.py)):
+
+| Pista | Picos (pasos) | Segundos | BPM |
 |---|---|---|---|
-| Entrenamiento | 25.561 | 9,89 | min 0,00 → 9,89 |
-| Validación | 5.477 | 2,12 | min 9,89 → 12,01 |
-| Prueba | 5.479 | 2,12 | min 12,01 → 14,13 |
+| Menage A Trois | 86, **689, 2067** | 2,00 · **16,00 · 48,00** | 120,2 |
+| On The Take | 172, **689, 2067** | 3,99 · **16,00 · 48,00** | 60,1 |
+| Aurora Borealis | 172, **689, 2067** | 3,99 · **16,00 · 48,00** | 60,1 |
 
-El tramo de prueba son **los últimos 2,12 minutos de la grabación**, es decir literalmente
-el futuro del tramo de entrenamiento.
+Tres pistas del mismo artista caen en **exactamente los mismos rezagos**, al paso, y no se
+mueven al cambiar el rango de búsqueda. El primer pico difiere porque *Menage A Trois* va al
+doble de tempo: 86 es el mismo pulso que 172 contado dos veces más rápido.
 
-**No es una excepción inventada para este caso.** Las series que sugiere el enunciado son
-todas de una sola fuente —demanda eléctrica, caudales, calidad del aire, telemetría de un
-sensor— y ninguna concatena mediciones de lugares distintos. El dataset de demostración del
-código inicial tampoco: Jena Climate no es "el clima" en general, es una estación
-meteorológica concreta, en Jena, registrando de forma continua entre 2009 y 2016.
+Esto **corrigió** el resultado anterior. Los largos `[86, 258, 775]` (razón 1:3:9) eran un
+artefacto de buscar en un rango demasiado corto: 258 y 775 no aparecen como picos
+prominentes. La estructura real es **1:4:12**, la frase de 4 compases y el chorus de 12.
 
-Puesto al lado, el paralelo es exacto:
+#### El tramo de prueba repetía material del entrenamiento
 
-| | Jena Climate | Esta grabación |
-|---|---|---|
-| Fuente | una estación | una grabación |
-| Tramo | continuo, 2009–2016 | continuo, 14 minutos |
-| Muestreo | cada 10 minutos | cada 23,22 ms |
-| Registros | ~420.000 | 36.517 |
-| Variables | 14 del mismo instante | 16 del mismo instante |
-| Objetivo | temperatura | energía |
-| Exógenas | presión, humedad, viento | centroide, `zcr`, `rolloff` |
+En jazz la forma es cabeza–solos–cabeza, así que el final restituye el tema inicial. Comparé
+cada trozo de 4 compases del tramo de prueba contra todas las posiciones del entrenamiento,
+usando otra pista como control
+([`scripts/13_fuga_por_repeticion.py`](scripts/13_fuga_por_repeticion.py)):
 
-Lo único que cambia de verdad es la frecuencia de muestreo.
+| Pista | vs. su propio train | vs. otra pista | Exceso |
+|---|---|---|---|
+| Menage A Trois | 0,754 | 0,556 | **+0,198** |
+| On The Take | 0,771 | 0,558 | **+0,212** |
+| Aurora Borealis | 0,727 | 0,537 | **+0,190** |
 
-El precio es que los resultados describen esta grabación y no el jazz en general. Está
-declarado como la limitación principal en la [ficha del dataset](docs/ficha_dataset.md).
+**Seis de 22 trozos superan 0,90**, y tres de ellos llegan a 0,99: no es parecido, es la
+misma música. En *Menage A Trois* eso alcanza cerca del **43 %** del tramo de prueba. El
+modelo no tenía que pronosticar ahí, le bastaba recordar.
+
+Peor aún, esa región es además la **más fácil**: excluyéndola, la vara ingenua de esa pista
+sube de 0,626 a **0,815**. El tramo de prueba era blando por dos razones independientes.
+
+#### El reparto que resultó
+
+| Pista | Pasos | Minutos | Papel |
+|---|---|---|---|
+| Menage A Trois | 36.517 | 14,13 | train 70 / val 15 / prueba interna 15 |
+| On The Take | 39.937 | 15,46 | train 70 / val 15 / prueba interna 15 |
+| Aurora Borealis | 36.166 | 14,00 | train 70 / val 15 / prueba interna 15 |
+| **Bohemian Grove** | 60.621 | 23,46 | **reservada entera para prueba externa** |
+
+Cada pista se corta en orden cronológico, así que dentro de cada una el tramo de prueba
+sigue siendo su futuro. *Bohemian Grove* no se usa nunca en entrenamiento, de modo que ahí
+**no puede haber repetición**: la diferencia entre ambas pruebas mide la fuga en vez de solo
+declararla.
+
+El escalador se ajusta **solo con los tramos de entrenamiento** de las tres primeras, y la
+pista reservada se escala con ese mismo escalador.
+
+**El precio sigue existiendo**, y está declarado en la [ficha](docs/ficha_dataset.md): cuatro
+pistas de dos artistas no son "el jazz". Pero las conclusiones ya no dependen de una canción.
 
 ---
 
@@ -194,31 +225,42 @@ siempre el mismo; lo que cambia entre configuraciones es cuánto pasado mira.
 
 | | Pasos | Segundos | Compases |
 |---|---|---|---|
-| Horizonte `H` | 86 | 2,00 | 1 |
-| Ventana corta `L` | 86 | 2,00 | 1 |
-| Ventana media `L` | 258 | 5,99 | 3 |
-| Ventana larga `L` | 775 | 18,00 | 9 |
+| Horizonte `H` | 86 | 2,00 | — |
+| Ventana corta `L` | 172 | 3,99 | 1 |
+| Ventana media `L` | 689 | 16,00 | 4 (la frase) |
+| Ventana larga `L` | 2067 | 48,00 | 12 (el chorus) |
 
-Los tres largos **no se eligieron a mano**: son los tres picos más prominentes de la
-autocorrelación de la señal, exigiendo separación de al menos 3× entre ellos
-(`scripts/06_elegir_ventanas.py`).
+El **horizonte se fija en tiempo y no en compases**: pronosticar los próximos dos segundos.
+Como las cuatro pistas tienen tempos distintos (120, 60, 60 y 45 BPM), definirlo en compases
+haría que la tarea fuera literalmente distinta en cada una.
+
+Los tres largos **no se eligieron a mano**: son los picos prominentes que
+[las tres pistas comparten](#los-picos-no-eran-de-la-música-eran-de-la-canción), verificados
+contra rangos de búsqueda de 2.500, 3.000 y 4.000 pasos sin que se muevan.
 
 > **Qué es la autocorrelación.** Es un concepto de series de tiempo, no musical: se
 > correlaciona la serie consigo misma desplazada *k* pasos, para todos los rezagos. Si hay
-> un golpe cada 86 pasos, la energía de ahora se parece a la de hace 86 pasos y aparece un
+> un golpe cada 172 pasos, la energía de ahora se parece a la de hace 172 pasos y aparece un
 > pico en ese rezago.
 >
 > Lo relevante es que **el cálculo no sabe nada de música**. Solo compara la serie consigo
-> misma. Que sus picos caigan en uno, tres y nueve compases es la evidencia de que la
-> estructura métrica está en los datos, no que se la haya impuesto al elegir los
-> parámetros. Sus prominencias sobre el fondo local son +0,374, +0,346
-y +0,359, casi iguales, lo que hace que los tres estén igual de bien sustentados.
+> misma. Que sus picos caigan en 1, 4 y 12 compases —y que **tres pistas distintas coincidan
+> al paso**— es la evidencia de que la estructura métrica está en los datos y no se la
+> impuso al elegir los parámetros.
 
-Esa comparación **es** el experimento central. Con 2 segundos el modelo ve un compás: puede
-aprender el patrón de la batería, pero no sabe en qué parte de la frase musical está. Con 18
-ve la frase completa. La pregunta es si cada arquitectura aprovecha ese contexto o
-simplemente lo arrastra, que es la pregunta del desvanecimiento del gradiente planteada
-sobre un caso concreto.
+Esa comparación **es** el experimento central. Con 4 segundos el modelo ve un compás: puede
+aprender el patrón de la batería, pero no sabe en qué parte de la frase está. Con 48 ve el
+chorus completo. La pregunta es si cada arquitectura aprovecha ese contexto o simplemente lo
+arrastra, que es la pregunta del desvanecimiento del gradiente planteada sobre un caso
+concreto.
+
+**Ventanas resultantes**, sin que ninguna cruce un borde de pista ni de tramo:
+
+| L | Segundos | Train | Val | Prueba interna |
+|---|---|---|---|---|
+| 172 | 3,99 | 78.061 | 16.120 | 16.126 |
+| 689 | 16,00 | 76.510 | 14.569 | 14.575 |
+| 2067 | 48,00 | 72.376 | 10.435 | 10.441 |
 
 ---
 
@@ -249,10 +291,13 @@ interpretar.
 |---|---|---|
 | Frecuencia | 43,0664 Hz (sr 22.050, hop 512) | **1 paso = 23,22 ms**; 43 pasos = 1 s |
 | `features` | `rms`, `centroide`, `zcr`, `rolloff` | las 3 exógenas anticipan al objetivo |
-| `window_lengths` | **[86, 258, 775] pasos** = 2,00 / 5,99 / 18,00 s | los 3 picos más prominentes de la ACF |
-| `period` / `horizon` | 86 / 86 (2,00 s) | el ciclo detectado por suma armónica |
-| Partición | 70/15/15 cronológica | 25.561 / 5.478 / 5.478 pasos |
-| Vara a batir | **0,558** (ingenua estacional) | muy por encima del 0,25 que indicaría un bucle |
+| `window_lengths` | **[172, 689, 2067] pasos** = 3,99 / 16,00 / 48,00 s | picos de la ACF compartidos por las 3 pistas |
+| `horizon` | 86 (2,00 s) | fijado en tiempo, no en compases |
+| `period` | por pista: 86 / 172 / 172 / 230 | el compás medido en cada una |
+| Partición | 70/15/15 cronológica **dentro de cada pista** | más una pista reservada entera |
+| Datos | 112.620 pasos = 43,6 min (3 pistas) | antes: 36.517 = 14,1 min |
+| Vara interna | 0,626 / 0,362 / 0,284 según la pista | la dificultad varía 2,2× entre ellas |
+| Vara externa | **0,264** (Bohemian Grove) | ingenua estacional, sin repetición posible |
 
 La selección del dataset está en [`docs/plan_trabajo.md`](docs/plan_trabajo.md), y el
 ranking completo de las 17 candidatas medidas, con sus `window_lengths` ya calculadas y el
