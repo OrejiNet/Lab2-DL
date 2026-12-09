@@ -38,20 +38,27 @@ durante los próximos dos segundos**.
 
 ### Para qué sirve
 
-Cualquier sistema que deba responder a la música en tiempo real llega tarde si solo
-reacciona, porque la detección ocurre necesariamente **después** del evento.
+El pico de energía lo genera la música, no el sistema. Lo que el sistema tiene que hacer es
+**actuar antes de que llegue**, y ahí es donde la predicción sirve: alimenta una decisión
+que hay que tomar ahora para que surta efecto después.
 
-- Un **acompañamiento automático** tiene que tocar junto al músico. Si espera a oír el
-  golpe para responder, entra después de él.
-- Un **control automático de ganancia** tiene que bajar el volumen antes de que llegue un
-  pico fuerte, para que la señal no sature. Si espera a detectar el pico, lo baja cuando
-  el pico ya salió.
+El caso más claro es el **control automático de ganancia**, que es lo que evita que un
+golpe fuerte sature la señal. Para que funcione, el volumen tiene que estar **ya bajado**
+cuando el golpe llega, y bajarlo toma tiempo. Si el sistema espera a detectar el golpe para
+empezar a bajar, el golpe ya salió distorsionado. Con un pronóstico la decisión se toma
+antes: *empezar a bajar ahora, porque en dos décimas viene un pico de esta magnitud*.
 
-El segundo caso es ilustrativo porque la industria ya lo resolvió, y la forma en que lo
-hizo deja ver el problema de fondo: los compresores de estudio **retrasan la señal** unos
-milisegundos, lo que se llama *lookahead*, para poder ver el pico antes de que llegue al
-oyente y bajar el volumen a tiempo. Es una solución que requiere acceso al futuro de la
-señal, y por eso no sirve en vivo. Donde no se puede retrasar, hay que predecir.
+Es lo mismo que **frenar antes de una curva**. Lo útil no es enterarse de que hay una
+curva, es poder frenar a tiempo.
+
+El **acompañamiento automático** tiene la misma estructura: para que su nota caiga en el
+mismo instante que la del músico, hay que decidir y ejecutar antes.
+
+Que esto es así lo confirma cómo lo resolvió la industria. Los compresores de estudio
+**retrasan la señal** unos milisegundos, lo que se llama *lookahead*, para ver el pico
+antes de que llegue al oyente. O sea que la solución existente también necesita conocer el
+futuro, solo que lo consigue haciendo esperar al oyente. En vivo eso no se puede, y queda
+predecir.
 
 Acá no se construye ninguna de esas aplicaciones. El trabajo se queda en el problema de
 pronóstico que todas tienen debajo.
