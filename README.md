@@ -39,15 +39,19 @@ durante los próximos dos segundos**.
 ### Para qué sirve
 
 Cualquier sistema que deba responder a la música en tiempo real llega tarde si solo
-reacciona, porque la detección ocurre necesariamente **después** del evento. Un sistema de
-acompañamiento automático que espera a detectar el golpe responde con latencia. Un control
-automático de ganancia actúa cuando el pico ya pasó.
+reacciona, porque la detección ocurre necesariamente **después** del evento.
 
-Ese segundo caso es ilustrativo porque la industria ya lo resolvió, y la forma en que lo
-hizo deja ver el problema de fondo: los compresores de estudio usan *lookahead*, es decir
-**retrasan la señal** unos milisegundos para poder inspeccionar lo que viene antes de
-procesarla. Es una solución que requiere acceso al futuro de la señal, y por eso no sirve
-en vivo. Donde no se puede retrasar, hay que predecir.
+- Un **acompañamiento automático** tiene que tocar junto al músico. Si espera a oír el
+  golpe para responder, entra después de él.
+- Un **control automático de ganancia** tiene que bajar el volumen antes de que llegue un
+  pico fuerte, para que la señal no sature. Si espera a detectar el pico, lo baja cuando
+  el pico ya salió.
+
+El segundo caso es ilustrativo porque la industria ya lo resolvió, y la forma en que lo
+hizo deja ver el problema de fondo: los compresores de estudio **retrasan la señal** unos
+milisegundos, lo que se llama *lookahead*, para poder ver el pico antes de que llegue al
+oyente y bajar el volumen a tiempo. Es una solución que requiere acceso al futuro de la
+señal, y por eso no sirve en vivo. Donde no se puede retrasar, hay que predecir.
 
 Acá no se construye ninguna de esas aplicaciones. El trabajo se queda en el problema de
 pronóstico que todas tienen debajo.

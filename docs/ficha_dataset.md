@@ -158,13 +158,15 @@ contenido espectral en las frecuencias altas, lo que afecta sobre todo al `rollo
 El problema de fondo es que **cualquier sistema que tenga que responder a la música en
 tiempo real llega tarde si solo reacciona**:
 
-- Un **sistema de acompañamiento automático** que espera a detectar el golpe responde con
-  latencia. Es un problema clásico del área y la formulación habitual lo resume en tres
-  etapas: escuchar, predecir y tocar. Sin la etapa intermedia la respuesta llega tarde.
-- Un **control automático de ganancia** actúa cuando el pico ya pasó. La industria lo
-  resolvió con *lookahead*: los compresores de estudio retrasan la señal unos milisegundos
-  para inspeccionar lo que viene antes de procesarla. Es una solución que requiere acceso
-  al futuro de la señal, y por eso no sirve en vivo.
+- Un **sistema de acompañamiento automático** tiene que tocar junto al músico. Si espera a
+  oír el golpe para responder, entra después de él. Es un problema clásico del área y la
+  formulación habitual lo resume en tres etapas: escuchar, predecir y tocar. Sin la etapa
+  intermedia la respuesta llega tarde.
+- Un **control automático de ganancia** tiene que bajar el volumen antes de que llegue un
+  pico fuerte, para que la señal no sature. Si espera a detectar el pico, lo baja cuando
+  el pico ya salió. La industria lo resolvió con *lookahead*: los compresores de estudio
+  retrasan la señal unos milisegundos para ver el pico antes de que llegue al oyente. Es
+  una solución que requiere acceso al futuro de la señal, y por eso no sirve en vivo.
 
 Los dos necesitan anticipar en vez de reaccionar, y anticipar la intensidad es exactamente
 pronosticar esta curva. Estructuralmente es el mismo planteo que pronosticar la curva de
