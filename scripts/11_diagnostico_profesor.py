@@ -19,12 +19,12 @@ DATOS = Path(__file__).resolve().parent.parent / "datos"
 NOMBRES = {
     "track_1373035": "Menage A Trois     (John Russell)",
     "track_1373037": "On The Take        (John Russell)",
-    "track_1369655": "Bohemian Grove     (John Russell)",
-    "track_1369712": "Aurora Borealis    (John Russell)",
-    "track_1085219": "Sera d'Ottobre     (Angus)",
+    "track_1369655": "Aurora Borealis    (John Russell)",
+    "track_1369712": "Bohemian Grove     (John Russell)",
+    "track_1085219": "The Substance      (CJ Shaman)",
     "track_1086271": "Un Sabato Qualunque(Angus)",
-    "track_1088103": "The Substance      (CJ Shaman)",
-    "track_1131486": "The Circle Closes  (John Russell)",
+    "track_1088103": "Sera d'Ottobre     (Angus)",
+    "track_1131486": "Open The Source    (Paolo Pavan)",
 }
 
 

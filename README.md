@@ -109,6 +109,37 @@ Esto **corrigió** el resultado anterior. Los largos `[86, 258, 775]` (razón 1:
 artefacto de buscar en un rango demasiado corto: 258 y 775 no aparecen como picos
 prominentes. La estructura real es **1:4:12**, la frase de 4 compases y el chorus de 12.
 
+#### El compás no medía un número entero de pasos
+
+El perfil de energía por posición dentro del compás salía **plano**: contraste 0,107 en
+*Menage A Trois*, donde un patrón rítmico claro debería dar más de 1. El profesor advirtió
+que podía ser deriva de tempo. Resultó ser algo más simple.
+
+**El compás mide 86,132 pasos, no 86.** Lo dicen dos estimadores que no comparten nada: la
+posición de los armónicos 1 a 8 de la ACF afinada con una parábola da 86,132, y el ajuste
+que maximiza el contraste del perfil da 86,130. El primero nunca mira el contraste.
+
+Redondear cuesta 0,132 pasos por compás. En los 423 compases de la grabación son **55,8
+pasos: el 65 % de un compás**, así que hacia el final la rejilla queda en contrafase y
+promediar suma los golpes del principio con los silencios del final. Con el compás medido el
+contraste pasa de 0,107 a **1,090**.
+
+La prueba del mecanismo está en la Fase A del notebook: el contraste con el compás entero se
+derrumba a medida que se promedian más compases (1,348 → 0,189 entre 4 y 256 compases) y con
+el compás medido se mantiene (1,291 → 1,240). Las dos curvas arrancan juntas, porque en 4
+compases el desfase acumulado es medio paso.
+
+**`librosa.beat.beat_track` no sirvió para esto.** Sembrado con el tempo correcto coincide con
+la ACF en tres pistas, pero en *Bohemian Grove* se engancha al nivel métrico equivocado
+(148,7 pasos en vez de 172,3) y deja el contraste en 0,271, peor que el compás entero. Su
+programación dinámica regulariza hacia un tempo constante con un *prior* en 120 BPM.
+
+Las tres pistas de entrenamiento comparten el compás dentro de **0,007 pasos** (86,132 × 2 =
+172,264, contra 172,266 y 172,259). Por eso los mismos tres largos enteros sirven para las
+tres. Y no sirven para la reservada: *Sera d'Ottobre* mide 93,96, y ahí la ACF en 172 y 689
+es **negativa**. Con su propio compás la razón 1:4:12 reaparece con prominencias de +0,455,
++0,434 y +0,408. **Lo que se repite entre pistas es la razón, no el número de pasos.**
+
 #### El tramo de prueba repetía material del entrenamiento
 
 En jazz la forma es cabeza–solos–cabeza, así que el final restituye el tema inicial. Comparé
@@ -242,7 +273,7 @@ siempre el mismo; lo que cambia entre configuraciones es cuánto pasado mira.
 | Ventana larga `L` | 2067 | 48,00 | 12 (el chorus) |
 
 El **horizonte se fija en tiempo y no en compases**: pronosticar los próximos dos segundos.
-Como las cuatro pistas tienen tempos distintos (120, 60, 60 y 45 BPM), definirlo en compases
+Como las cuatro pistas tienen tempos distintos (120, 60, 60 y 110 BPM), definirlo en compases
 haría que la tarea fuera literalmente distinta en cada una.
 
 Los tres largos **no se eligieron a mano**: son los picos prominentes que
@@ -304,7 +335,7 @@ interpretar.
 | `features` | `rms`, `centroide`, `zcr`, `rolloff` | las 3 exógenas anticipan al objetivo |
 | `window_lengths` | **[172, 689, 2067] pasos** = 3,99 / 16,00 / 48,00 s | picos de la ACF compartidos por las 3 pistas |
 | `horizon` | 86 (2,00 s) | fijado en tiempo, no en compases |
-| `period` | por pista: 86 / 172 / 172 / 230 | el compás medido en cada una |
+| `period` | por pista: 86 / 172 / 172 / 94 | el compás medido en cada una |
 | Partición | 70/15/15 cronológica **dentro de cada pista** | más una pista reservada entera |
 | Datos | 112.620 pasos = 43,6 min (3 pistas) | antes: 36.517 = 14,1 min |
 | Vara interna | 0,626 / 0,362 / 0,284 según la pista | la dificultad varía 2,2× entre ellas |
