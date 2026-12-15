@@ -19,6 +19,7 @@ datos/**
 !reports/*/resultados_*.csv
 !reports/*/experimento_ventanas.csv
 !reports/*/optuna_hiperparametros.csv
+!reports/*/resumen_modelos.csv
 *.parquet
 *.feather
 
