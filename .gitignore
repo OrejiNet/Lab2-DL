@@ -73,3 +73,5 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+# copias de seguridad de los notebooks antes de editarlos
+.respaldo/
