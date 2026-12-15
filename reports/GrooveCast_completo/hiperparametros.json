@@ -1,9 +1,9 @@
 {
  "elegidos": {
-  "lr": 0.002021911285328411,
-  "dropout": 0.0,
+  "lr": 0.0032854071407348133,
+  "dropout": 0.2,
   "batch_size": 64,
-  "weight_decay": 0.000596415527523495
+  "weight_decay": 0.00039505067203126254
  },
  "busqueda": {
   "n_trials": 25,
