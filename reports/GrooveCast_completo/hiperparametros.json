@@ -1,0 +1,20 @@
+{
+ "elegidos": {
+  "lr": 0.002021911285328411,
+  "dropout": 0.0,
+  "batch_size": 64,
+  "weight_decay": 0.000596415527523495
+ },
+ "busqueda": {
+  "n_trials": 25,
+  "epocas": 4,
+  "stride": 8,
+  "muestra_%": 12.5
+ },
+ "respaldo_en_CONFIG": {
+  "lr": 0.003,
+  "dropout": 0.1,
+  "batch_size": 128,
+  "weight_decay": 0.0001
+ }
+}
