@@ -104,7 +104,7 @@ preprocesamiento: ninguna ventana puede cruzar de una pista a otra.
 Una grabación no tiene fecha ni hora. Cada serie recibe su propio índice con
 `pd.date_range(start="2026-01-01", periods=n, freq="23220us")`, que solo cumple el rol de
 eje temporal regular. El paso real es 23,2199 ms y el declarado 23,220 ms: la diferencia es
-de etiquetado, no de datos, y acumula 36 ms a lo largo de una serie.
+de etiquetado, no de datos, y acumula 2,1 ms en la grabación más larga.
 
 **Consecuencia para el EDA:** los perfiles estacionales por hora del día, día de la semana
 y mes no significan nada acá. Se reemplazan por el **perfil de energía según la posición

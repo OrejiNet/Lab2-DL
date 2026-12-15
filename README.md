@@ -350,13 +350,13 @@ interpretar.
 |---|---|---|
 | Frecuencia | 43,0664 Hz (sr 22.050, hop 512) | **1 paso = 23,22 ms**; 43 pasos = 1 s |
 | `features` | `rms`, `centroide`, `zcr`, `rolloff` | las 3 exógenas anticipan al objetivo |
-| `window_lengths` | **[172, 689, 2067] pasos** = 3,99 / 16,00 / 48,00 s | picos de la ACF compartidos por las 3 pistas |
+| `window_lengths` | **[172, 689, 2067] pasos** = 3,99 / 16,00 / 48,00 s | máximos de la ACF compartidos por las 3 pistas |
 | `horizon` | 86 (2,00 s) | fijado en tiempo, no en compases |
 | `period` | 172,263 (internas) / 93,965 (reservada) | el compás **medido**; los enteros 86/172/172/94 son la semilla |
 | Partición | 70/15/15 cronológica **dentro de cada pista** | más una pista reservada entera |
 | Datos | 112.620 pasos = 43,6 min (3 pistas) | antes: 36.517 = 14,1 min |
-| Vara interna | 0,626 / 0,362 / 0,284 según la pista | la dificultad varía 2,2× entre ellas |
-| Vara externa | **0,825** (Sera d'Ottobre) | otro artista, sin repetición posible |
+| Vara interna | 0,512 / 0,505 / 0,243 según la pista | la dificultad varía 2,1× entre ellas |
+| Vara externa | **0,822** (Sera d'Ottobre) | otro artista, sin repetición posible |
 
 La selección del dataset está en [`docs/plan_trabajo.md`](docs/plan_trabajo.md), y el
 ranking completo de las 17 candidatas medidas, con sus `window_lengths` ya calculadas y el

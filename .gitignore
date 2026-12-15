@@ -18,6 +18,7 @@ datos/**
 # para armar la tabla resumen comparativa.
 !reports/*/resultados_*.csv
 !reports/*/experimento_ventanas.csv
+!reports/*/optuna_hiperparametros.csv
 *.parquet
 *.feather
 
