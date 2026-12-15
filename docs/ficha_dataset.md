@@ -2,79 +2,115 @@
 
 ## Origen
 
-| Campo | Valor |
-|---|---|
-| Obra | **Menage A Trois** |
-| Autor | **John Russell** |
-| Álbum | *Neopolitan* (publicado el 09-02-2016) |
-| Plataforma | Jamendo, indexada en **MTG-Jamendo** |
-| Identificador | `track_1373035` |
-| Enlace | https://www.jamendo.com/track/1373035 |
-| **Licencia** | **Creative Commons BY-NC-ND** |
-| Etiquetas del autor | `#strings #jazz #guitar #jazzfusion` |
-| Etiquetas de MTG-Jamendo | género: `fusion, jazz, jazzfusion, jazzrock` · instrumento: `bass, drums, guitar, horns, piano` |
-| Duración | 14 min 8 s |
+Cuatro grabaciones de jazz fusion del catálogo **MTG-Jamendo**, de **dos artistas** y
+**tres álbumes** distintos.
 
-### Qué implica la licencia para este trabajo
+| | Obra | Artista | Álbum (fecha) | Identificador | Pasos | Duración |
+|---|---|---|---|---|---|---|
+| 1 | **Menage A Trois** | John Russell | *Neopolitan* (03-09-2016) | `track_1373035` | 36.517 | 14,13 min |
+| 2 | **On The Take** | John Russell | *Neopolitan* (03-09-2016) | `track_1373037` | 39.937 | 15,46 min |
+| 3 | **Bohemian Grove** | John Russell | *Silver* (20-08-2016) | `track_1369712` | 36.166 | 14,00 min |
+| 4 | **Sera d'Ottobre** *(reservada)* | Angus | *revised & corrected vol.3* (18-12-2013) | `track_1088103` | 47.372 | 18,33 min |
 
-La licencia tiene tres cláusulas y conviene revisarlas una por una, porque la tercera no
-es trivial.
+Enlaces: [1373035](https://www.jamendo.com/track/1373035) ·
+[1373037](https://www.jamendo.com/track/1373037) ·
+[1369712](https://www.jamendo.com/track/1369712) ·
+[1088103](https://www.jamendo.com/track/1088103)
 
-**BY (atribución).** Obliga a acreditar al autor. Se cumple: John Russell aparece en la
-ficha, en el README, en el pie del banner y en las referencias.
+Etiquetas de MTG-Jamendo:
 
-**NC (no comercial).** Un laboratorio de magíster no tiene uso comercial. Se cumple.
+| Obra | Género | Instrumentación |
+|---|---|---|
+| Menage A Trois | `fusion, jazz, jazzfusion, jazzrock` | `bass, drums, guitar, horns, piano` |
+| On The Take | `fusion, jazz, jazzfusion` | `bass, drums, guitar, horns, piano` |
+| Bohemian Grove | `pop, progressiverock, rock` | `bass, drums, guitar, keyboards` |
+| Sera d'Ottobre | `jazz, jazzfunk, jazzfusion` | `bass, drum, mandolin, piano` |
 
-**ND (sin obras derivadas).** Prohíbe distribuir adaptaciones de la obra. Por eso **ni el
-audio ni las series extraídas se versionan**: están excluidos por `.gitignore` y los
-scripts los regeneran desde la fuente. Quien clone el repositorio baja el audio de Jamendo
-por su cuenta.
+> **Las etiquetas del catálogo tienen ruido.** *Bohemian Grove* aparece como
+> `pop, progressiverock, rock`, pese a ser del mismo artista y del mismo período que las
+> otras dos de John Russell. No se seleccionó por su etiqueta sino por su autocorrelación,
+> y el EDA confirma que comparte estructura métrica con ellas. Es un recordatorio de que
+> las etiquetas de MTG-Jamendo son de los propios artistas y no de un criterio uniforme.
 
-El único dato derivado que sí se publica es `assets/envolvente_banner.csv`: 2.924 valores
-de energía RMS, equivalentes a 68 segundos de la grabación a 43 Hz. No es una adaptación
-de la obra sino una **medición sobre ella** —una curva de volumen—, y de 2.924 escalares no
-se puede reconstruir audio alguno. Si se prefiriera evitar la discusión por completo,
-`assets/generar_banner.py` ya sabe sintetizar una envolvente equivalente cuando ese archivo
-no está.
+### Licencias
+
+MTG-Jamendo publica únicamente material **Creative Commons**, así que las cuatro lo son.
+La variante exacta de cada una figura en su página de Jamendo, enlazada arriba; de *Menage
+A Trois* está verificado que es **BY-NC-ND**.
+
+El repositorio trata a las cuatro bajo el supuesto más restrictivo, **BY-NC-ND**, de modo
+que la decisión no depende de acertar la variante de cada una:
+
+**BY (atribución).** Los dos artistas aparecen en esta ficha, en el README y en las
+referencias.
+
+**NC (no comercial).** Un laboratorio de magíster no tiene uso comercial.
+
+**ND (sin obras derivadas).** Prohíbe distribuir adaptaciones. Por eso **ni el audio ni las
+series extraídas se versionan**: están excluidos por `.gitignore` y los scripts los
+regeneran desde la fuente. Quien clone el repositorio baja el audio de Jamendo por su
+cuenta.
+
+El único dato derivado que se publica es `assets/envolvente_banner.csv`: 2.924 valores de
+energía, 68 segundos a 43 Hz. No es una adaptación de la obra sino una **medición sobre
+ella** —una curva de volumen—, y de 2.924 escalares no se reconstruye audio alguno.
 
 ## Recolección
 
-La obra no se recolectó: se eligió. MTG-Jamendo publica los metadatos de 55.609 pistas
-Creative Commons (`raw.tsv`, `raw.meta.tsv`), sobre los que se filtró por género,
-instrumentación y duración. De ahí salieron 17 candidatas, que se descargaron desde Jamendo
-y se midieron. La selección completa está en `docs/ranking_candidatas.md`.
+Las obras no se recolectaron: se eligieron. MTG-Jamendo publica los metadatos de 55.609
+pistas (`raw.tsv`, `raw.meta.tsv`), sobre los que se filtró por género, instrumentación y
+duración. De ahí salieron 17 candidatas, que se descargaron y se midieron. La selección
+completa está en `docs/ranking_candidatas.md`.
+
+**Por qué cuatro y no una.** La primera versión de este trabajo usaba una sola grabación,
+argumentando que la partición cronológica exige continuidad. El profesor advirtió que con
+una sola pista no hay forma de distinguir la estructura del género de las particularidades
+de esa canción, y tres diagnósticos le dieron la razón:
+
+1. Los tres largos de ventana que se habían elegido resultaron ser un artefacto del rango
+   de búsqueda. Solo al comparar varias grabaciones aparecieron los que se repiten.
+2. El tramo de prueba repetía material del entrenamiento. En jazz el tema se toca al
+   principio, vienen los solos y al final se repite el tema, y el tramo de prueba era el
+   final: el parecido con su propio entrenamiento da 0,75 contra 0,56 con otra grabación
+   usada como control.
+3. La relación entre las variables exógenas y el objetivo, que parecía estable, cambia de
+   signo entre grabaciones.
 
 El audio llega como MP3 a 22.050 Hz, mono. De él se extraen 16 descriptores con `librosa`
-cada 512 muestras (23,22 ms), lo que da una serie regular de 43,0664 pasos por segundo.
+cada 512 muestras (23,22 ms), lo que da series regulares de 43,0664 pasos por segundo.
 
 ## Unidad de observación
 
 **Un frame de audio de 23,22 ms.** No es la canción: es el instante.
 
-Esto es lo que distingue este dataset de uno de clasificación musical, donde la unidad
-sería la pista y habría miles de filas independientes. Acá hay **una sola serie** de 36.517
-observaciones ordenadas, cada una dependiente de las anteriores. Es la misma estructura de
-Jena Climate, que es una estación meteorológica y no un promedio de varias.
+Esto distingue el problema de uno de clasificación musical, donde la unidad sería la pista
+y habría miles de filas independientes. Acá hay **cuatro series** de observaciones
+ordenadas, cada una dependiente de las anteriores **dentro de su grabación**. Entre
+grabaciones no hay continuidad alguna, y de ahí sale la exigencia central del
+preprocesamiento: ninguna ventana puede cruzar de una pista a otra.
 
 | | Valor |
 |---|---|
-| Observaciones | **36.517** |
-| Variables | **16** |
+| Series | **4** |
+| Observaciones totales | **159.992** (61,9 min) |
+| De las que entran al modelo | **112.620** (43,6 min, las tres primeras) |
+| Variables | **16** por serie |
 | Datos faltantes | **0** |
 | Frecuencia | 43,0664 Hz (23,2199 ms por paso) |
 | Mínimo exigido por el enunciado | 10.000 pasos y 2 variables |
 
 ### El índice temporal es sintético
 
-Una grabación no tiene fecha ni hora. El índice se construye con
-`pd.date_range(start="2026-01-01", periods=36517, freq="23220us")`, que solo cumple el rol
-de eje temporal regular. El paso real es 23,2199 ms y el declarado 23,220 ms: la diferencia
-es de etiquetado, no de datos, y a lo largo de la serie acumula 36 ms.
+Una grabación no tiene fecha ni hora. Cada serie recibe su propio índice con
+`pd.date_range(start="2026-01-01", periods=n, freq="23220us")`, que solo cumple el rol de
+eje temporal regular. El paso real es 23,2199 ms y el declarado 23,220 ms: la diferencia es
+de etiquetado, no de datos, y acumula 36 ms a lo largo de una serie.
 
 **Consecuencia para el EDA:** los perfiles estacionales por hora del día, día de la semana
 y mes no significan nada acá. Se reemplazan por el **perfil de energía según la posición
-dentro del compás**, que es el análogo musical: promediar `rms` agrupando por
-`índice mod 86` debería mostrar el patrón rítmico.
+dentro del compás**, que es el análogo musical. Y ese reemplazo trajo el hallazgo
+principal del EDA: el compás **no mide un número entero de pasos**, así que agrupar por
+`índice mod 172` desalinea el promedio y aplana el perfil.
 
 ## Variable objetivo
 
@@ -84,64 +120,73 @@ Se eligió sobre las alternativas por tres razones. Es **genuinamente numérica*
 distancia entre dos valores significa algo, a diferencia de la altura tonal, donde un
 semitono de error suena horrible y doce suenan casi bien. Es **densa y continua**: 43
 valores por segundo, sin huecos ni eventos esporádicos. Y **lleva el ritmo adentro**: la
-envolvente de energía sube con cada golpe y baja entre golpes, así que pronosticarla bien
-exige haber aprendido el patrón rítmico, sin necesidad de etiquetarlo a mano.
+envolvente sube con cada golpe y baja entre golpes, así que pronosticarla bien exige haber
+aprendido el patrón rítmico, sin necesidad de etiquetarlo a mano.
+
+Su nivel difiere bastante entre grabaciones, y eso es parte del problema:
+
+| Obra | media | sd | tempo | compás medido |
+|---|---|---|---|---|
+| Menage A Trois | 0,106 | 0,049 | 120 BPM | 86,132 pasos |
+| On The Take | 0,130 | 0,052 | 60 BPM | 172,266 pasos |
+| Bohemian Grove | 0,180 | 0,086 | 60 BPM | 172,259 pasos |
+| Sera d'Ottobre | 0,093 | 0,032 | 110 BPM | 93,965 pasos |
 
 ## Variables
 
-Se extraen **16** descriptores y el modelo usa **4**. Los 12 restantes son el croma y
-quedan fuera del conjunto inicial y son candidatos a la extensión (ver `plan_trabajo.md`,
-sección 8).
+| Variable | Qué mide | Rol |
+|---|---|---|
+| `rms` | energía de la señal en el frame | **objetivo** |
+| `centroide` | centroide espectral, el "brillo" del timbre | exógena |
+| `rolloff` | frecuencia bajo la cual está el 85 % de la energía | exógena |
+| `zcr` | tasa de cruces por cero, proxy de contenido percusivo | exógena |
+| `croma_00` … `croma_11` | energía por clase de altura (do, do♯, re, …) | disponibles |
 
-Las cuatro que entran al modelo **no son cuatro sensores distintos**: son cuatro formas de
-medir **el mismo instante de audio**. La analogía es una estación meteorológica, que en un
-mismo momento registra temperatura, presión y humedad.
+Las tres exógenas se incluyen porque **anticipan** al objetivo: la correlación con rezago
+llega a |r| = 0,44 con adelantos de hasta 3,85 s, de modo que un cambio de timbre precede a
+un cambio de energía.
 
-| Variable | Qué mide, en concreto | Unidad | Rol |
-|---|---|---|---|
-| `rms` | Cuán fuerte suena. Sube con cada golpe, baja en los silencios. | amplitud, 0 a 1 | **objetivo** |
-| `centroide` | Dónde está el centro de gravedad del espectro. Alto = brillante (platillos, piano agudo); bajo = oscuro (bajo, bombo). | Hz | exógena |
-| `zcr` | Cuántas veces la onda cruza el cero. Alto en sonidos ruidosos o percusivos; bajo en notas sostenidas. | proporción, 0 a 1 | exógena |
-| `rolloff` | Frecuencia bajo la cual está el 85 % de la energía. Hasta dónde llega el contenido agudo. | Hz | exógena |
-| `croma_00` … `croma_11` | Energía en cada clase de altura (do, do♯, re, …), sumando todas las octavas. Es, en la práctica, qué acorde suena. | proporción | candidato a la extensión |
+> **Pero la relación no es fija.** Con una sola grabación parecía negativa y estable. Con
+> las cuatro, la magnitud se repite —|r| entre 0,21 y 0,44 en las doce combinaciones— pero
+> **el signo cambia**: `rolloff` da −0,215 en una grabación y +0,374 en otra. Las exógenas
+> aportan información, pero el modelo no puede dar por supuesta una dirección. El detalle
+> está en A.8.
 
-![Las cuatro variables sobre un tramo de 8 segundos](../reports/figures/variables_explicadas.png)
-
-La figura las muestra alineadas sobre los mismos 8 segundos. En el segundo 2,8 la energía
-salta y las otras tres caen a la vez: entra la base rítmica —bajo y bombo, que son
-graves— y el centro de gravedad del espectro se desploma. Se genera con
-`scripts/07_figura_variables.py`.
-
-Las tres exógenas no se incluyen por costumbre sino porque se verificó que **anticipan** al
-objetivo. La correlación con rezago entre cada una y `rms` llega a |r| = 0,24 con
-adelantos de hasta 3,85 s, lo que significa que un cambio de timbre precede a un cambio de
-energía y el modelo tiene de dónde agarrarse.
-
-El croma queda fuera de las features iniciales. Su ACF tiene
-un pico de +0,623 en 688 pasos, ocho compases: la progresión armónica se repite en una
-escala distinta a la de la batería.
+El croma queda fuera de las variables iniciales y disponible para la extensión. Su
+autocorrelación tiene su máximo más prominente en **689 pasos** en las tres grabaciones de
+entrenamiento (+0,710, +0,610 y +0,380), o sea la frase de cuatro compases: la progresión
+armónica se repite en una escala distinta a la de la batería.
 
 ## Sesgos y limitaciones
 
-**Una sola obra, un solo intérprete.** Es la limitación principal y es deliberada: la
-partición cronológica exige continuidad, y concatenar pistas volvería arbitrario el orden
-e introduciría discontinuidades falsas. El precio es que los resultados describen *esta*
-grabación. Nada permite extrapolarlos a otro tempo, otra instrumentación u otro género sin
-repetir el experimento.
+**Tres de las cuatro son del mismo artista.** John Russell aporta tres grabaciones y dos de
+ellas son del mismo álbum. Es la limitación principal: lo que se repita entre esas tres
+puede ser del género o puede ser de su forma de tocar. Por eso la cuarta, de otro artista,
+se reserva entera y nunca entra al entrenamiento: es la única medición que distingue
+"aprendió jazz fusion" de "aprendió este disco".
 
-**Un solo tempo.** 120,2 BPM constantes. El modelo nunca ve un cambio de tempo, así que no
-puede aprender a adaptarse a uno.
+**Las ventanas no están alineadas con la métrica de la pista reservada.** Los tres largos
+—172, 689 y 2067 pasos— salen del compás de las grabaciones de entrenamiento. *Sera
+d'Ottobre* tiene un compás de 94 pasos, y en 172 y 689 su autocorrelación es **negativa**.
+Con su propio compás la razón 1:4:12 reaparece, así que lo que generaliza es la razón y no
+el número de pasos. Una ventana es un tramo de historia y no una rejilla de promediado, de
+modo que el modelo puede funcionar igual, pero es una razón para esperar que la prueba
+externa sea la difícil.
+
+**Poca variedad de tempo.** 120, 60, 60 y 110 BPM. Las tres de entrenamiento comparten el
+compás dentro de 0,007 pasos, porque la primera va exactamente al doble de tempo que las
+otras dos. El modelo prácticamente no ve variedad métrica al entrenar.
 
 **Sesgo del catálogo.** MTG-Jamendo es música Creative Commons de artistas independientes,
 mayoritariamente europeos. No es una muestra representativa del jazz grabado: el jazz
-comercial no circula bajo estas licencias. Se documentó además que el catálogo carece por
-completo de etiquetas de anime, J-pop y city pop, y que su material japonés y de
-videojuegos es casi todo ambiente sin percusión.
+comercial no circula bajo estas licencias. El catálogo carece además por completo de
+etiquetas de anime, J-pop y city pop, y su material japonés y de videojuegos es casi todo
+ambiente sin percusión.
 
-**Sesgo de selección.** La pista se eligió maximizando la prominencia de los picos de la
-ACF. Eso favorece deliberadamente la música métricamente regular, que es lo que el
-experimento central necesita, pero significa que el dataset no es una muestra aleatoria del
-jazz fusion sino el caso más favorable dentro de 17 candidatas.
+**Sesgo de selección.** Las pistas se eligieron maximizando la prominencia de los máximos
+de la autocorrelación. Eso favorece deliberadamente la música métricamente regular, que es
+lo que el experimento central necesita, pero significa que el dataset no es una muestra
+aleatoria del jazz fusion sino el caso más favorable dentro de 17 candidatas.
 
 **Compresión con pérdida.** El audio es MP3, no PCM sin comprimir. La compresión altera el
 contenido espectral en las frecuencias altas, lo que afecta sobre todo al `rolloff` y al
@@ -150,37 +195,21 @@ contenido espectral en las frecuencias altas, lo que afecta sobre todo al `rollo
 ## Pregunta del problema
 
 > Dada la evolución reciente de la energía y el timbre de una grabación de jazz fusion con
-> batería en vivo, ¿se puede pronosticar su envolvente de energía durante el próximo ciclo
-> de dos segundos, y cuánto pasado necesita cada arquitectura para lograrlo?
+> batería en vivo, ¿se puede pronosticar su envolvente de energía durante los próximos dos
+> segundos; cuánto pasado necesita cada arquitectura para lograrlo; y lo aprendido en unas
+> grabaciones, ¿sirve en otra que el modelo nunca vio?
 
-### Para qué sirve pronosticar esto
+Las tres partes se miden por separado. La primera contra dos varas ingenuas. La segunda es
+el experimento central: como la música tiene estructura en escalas separadas —el compás, la
+frase y el chorus—, los tres largos de ventana se leen de los máximos de la autocorrelación
+en lugar de elegirse a dedo, y comparar el rendimiento entre ellos mide hasta dónde alcanza
+a aprovechar el pasado cada arquitectura. La tercera es la pista reservada, y es la que la
+primera versión de este trabajo no podía responder.
 
-El problema de fondo es que **cualquier sistema que tenga que responder a la música en
-tiempo real llega tarde si solo reacciona**:
+**Para qué sirve.** Pronosticar la energía dos segundos hacia adelante es lo que necesita
+cualquier sistema que deba responder a música en vivo: si el baterista pega más fuerte en
+el estribillo, algo tiene que compensar el volumen antes de que el golpe llegue, porque un
+ajuste que espera a oírlo ya llegó tarde.
 
-- Un **sistema de acompañamiento automático** tiene que tocar junto al músico. Si espera a
-  oír el golpe para responder, entra después de él. Es un problema clásico del área y la
-  formulación habitual lo resume en tres etapas: escuchar, predecir y tocar. Sin la etapa
-  intermedia la respuesta llega tarde.
-- Un **control automático de ganancia** tiene que bajar el volumen antes de que llegue un
-  pico fuerte, para que la señal no sature. Si espera a detectar el pico, lo baja cuando
-  el pico ya salió. La industria lo resolvió con *lookahead*: los compresores de estudio
-  retrasan la señal unos milisegundos para ver el pico antes de que llegue al oyente. Es
-  una solución que requiere acceso al futuro de la señal, y por eso no sirve en vivo.
-
-Los dos necesitan anticipar en vez de reaccionar, y anticipar la intensidad es exactamente
-pronosticar esta curva. Estructuralmente es el mismo planteo que pronosticar la curva de
-carga de una red eléctrica, donde hay que preparar la generación antes de que suba la
-demanda.
-
-**Este laboratorio no construye ninguna de esas aplicaciones.** Resuelve el núcleo común a
-todas: dada la historia reciente, anticipar la intensidad.
-
-La segunda mitad de la pregunta es la que da contenido al experimento central. Como la
-música tiene estructura en escalas separadas —el pulso, el compás y la frase—, los tres
-largos de ventana se leen de los picos de la autocorrelación en lugar de elegirse a dedo, y
-comparar el rendimiento entre ellos mide directamente hasta dónde alcanza a aprovechar el
-pasado cada arquitectura.
-
-**Lo que este trabajo no es:** no genera música ni compone. Pronostica el *groove*, la forma
-de la energía en el tiempo, que es pronóstico de series de tiempo.
+**Lo que este trabajo no es:** no genera música ni compone. Pronostica el *groove*, la
+forma de la energía en el tiempo, que es pronóstico de series de tiempo.
