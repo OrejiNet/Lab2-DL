@@ -1,0 +1,107 @@
+NOTAS DE REDACCION — QUE HACE QUE UN TEXTO SUENE ESCRITO POR IA
+===============================================================
+
+Sacado de las correcciones sobre los correos al profesor (Lab 2, diciembre
+2026). Sirve para el informe, el README y cualquier texto que se entregue.
+
+El problema de fondo no son palabras sueltas: es que el texto no tiene
+esfuerzo adentro. Todo llega resuelto, ordenado y cerrando bien. Una persona
+que trabajo dias en algo deja ver que algo le costo, que se demoro en
+entender, que algo no le gusto.
+
+
+1. PARES CONTRASTIVOS
+---------------------
+Montar una oposicion para que la frase cierre bien. Es el patron mas
+frecuente y el mas dificil de notar, porque cada caso parece razonable.
+
+  mal   "Eran un efecto de donde mire, no una propiedad de la musica"
+  mal   "Lo que importa no son los numeros sino la relacion"
+  mal   "Esa diferencia parece despreciable, pero se acumula"
+  mal   "Es la que de verdad dice si aprendio del genero o solo un disco"
+  mal   "No es parecerse, es ser el mismo material"
+  bien  decir las dos cosas por separado, o solo la que importa
+
+Variante: la antitesis elegante. "Acerto en el sintoma, pero la causa
+resulto ser otra" -> "tenia razon en que se desalineaba, pero no era el
+tempo".
+
+
+2. FRASES-VEREDICTO
+-------------------
+Una frase corta y tajante despues de los datos, para rematar.
+
+  mal   "Que encontre: pasaba, y era grave."
+  bien  "Que encontre: si estaba pasando."
+
+Se permite UNA en todo el texto, y solo si es una constatacion incomoda y no
+un efecto. En el correo quedo "Estaba evaluando sobre musica que el modelo ya
+habia visto al entrenar", que funciona porque es la unica.
+
+
+3. ETIQUETAS EMOCIONALES COMO ENCABEZADO
+----------------------------------------
+Decir como te hizo sentir el hallazgo antes de contarlo.
+
+  mal   "Lo de la fuga fue lo mas incomodo. En jazz la forma es..."
+  bien  "Lo tercero que revise fue si el tramo de prueba repetia material
+         del entrenamiento, y resulto que si."
+
+El peso lo tiene que cargar el hecho, no el anuncio.
+
+
+4. VERBOS ELEGIDOS PARA SONAR BIEN
+----------------------------------
+  mal   "Los que si aguantan son 172, 689 y 2067 pasos"   (personifica)
+  bien  "Me quedaron 172, 689 y 2067 pasos"
+
+Regla: si el verbo es mas vivido que el hecho, cambiarlo por el plano.
+
+
+5. TRIPLES CON DOS PUNTOS
+-------------------------
+  mal   "La razon es 1:4:12: el compas, la frase de cuatro y el chorus de
+         doce"
+  bien  partir en dos frases, o dejar solo la relacion
+
+
+6. PRECISION FALSA
+------------------
+Arrastrar todos los decimales a un texto en prosa. Suena a volcado de
+consola y ademas lo hace pesado de leer.
+
+  mal   86,132 pasos / 55,8 pasos / 0,754 contra 0,556 / 423 compases
+  bien  86,1 pasos / mas de medio compas / 0,75 contra 0,56 / mas de 400
+
+El decimal fino va en el notebook y en el informe, donde se defiende la
+medicion. En un correo estorba.
+
+
+7. PARRAFOS TODOS DE LA MISMA FORMA
+-----------------------------------
+Afirmacion, numero, afirmacion, numero, en cada parrafo. Hay que variar:
+alguno corto de dos lineas, otro largo donde de verdad hubo mas que
+entender.
+
+
+8. LO QUE SI HAY QUE PONER
+--------------------------
+  - Verbos en primera persona: "me da 0,75", no "el parecido medio es 0,75".
+    Son mediciones propias, no hechos del universo.
+  - El esfuerzo: "me costo bastante mas", "me demore en entender por que",
+    "yo no entendia de donde venia el problema", "una duda con la que no se
+    bien que hacer".
+  - Muletillas normales: "la verdad es que", "al final", "justo".
+  - Las razones, no solo los resultados. Por cada hallazgo, por que importa
+    y que se hizo al respecto.
+
+Escribir como persona cuesta palabras. La version "humana" del correo salio
+100 palabras mas larga que la comprimida, y esta mejor. Comprimir hasta el
+ultimo byte es parte de lo que suena a maquina.
+
+
+9. CHILENISMOS
+--------------
+"picos" se lee mal en Chile aunque sea el termino tecnico correcto. En prosa
+usar "maximos" (que ademas es el termino matematico); en codigo y nombres de
+funciones da lo mismo.
