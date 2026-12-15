@@ -1,0 +1,20 @@
+{
+ "huella": {
+  "train": "8c26b2fd06ca",
+  "val": "defc1fc7e013",
+  "test": "4d605dd1ff76",
+  "test_externo": "82426807e517",
+  "scaler": "59e2de4b9d1c"
+ },
+ "versiones": {
+  "python": "3.12.0",
+  "numpy": "2.2.6",
+  "pandas": "2.2.3",
+  "scikit-learn": "1.7.2",
+  "torch": "2.9.1+cu128",
+  "matplotlib": "3.8.4",
+  "statsmodels": "0.15.0",
+  "plataforma": "Windows-11-10.0.26300-SP0",
+  "ejecutable": "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python312\\python.exe"
+ }
+}

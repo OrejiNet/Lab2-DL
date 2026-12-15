@@ -12,6 +12,12 @@ datos/**
 # Excepcion: el fragmento de envolvente que usa el banner (18 KB). Sin el,
 # assets/generar_banner.py no es reproducible por quien clone el repositorio.
 !assets/envolvente_banner.csv
+# Excepcion: los resultados de los modelos. Son metricas (MAE, RMSE, numero de
+# parametros, tiempos y memoria), no series derivadas del audio, asi que la razon
+# de licencia que motiva la regla de arriba no les aplica. El notebook 03 los lee
+# para armar la tabla resumen comparativa.
+!reports/*/resultados_*.csv
+!reports/*/experimento_ventanas.csv
 *.parquet
 *.feather
 
