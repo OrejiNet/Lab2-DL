@@ -154,7 +154,7 @@ decide.
 
 | modelo | L = 172 | L = 689 | L = 2067 |
 |---|---|---|---|
-| Transformer | 0,0279 | 0,0281 | **0,0253** |
+| Transformer | 0,0273 | 0,0280 | **0,0252** |
 | LSTM | 0,0301 | 0,0298 | 0,0284 |
 | GRU | 0,0272 | 0,0285 | 0,0296 |
 | MLP | 0,0288 | 0,0295 | 0,0383 |
@@ -164,8 +164,10 @@ decide.
   empeora con cada largo. La GRU también empeora, y eso no estaba previsto. El MLP
   colapsa en 2067: H2 acertó el colapso, pero no la mejora intermedia que
   predecía.
-- Las quince variantes se entrenaron en tu corrida (86 minutos). En la
-  re-ejecución se reutilizan, y una nota lo explica.
+- Las quince variantes se entrenaron desde cero en la ejecución entregada (93
+  minutos). Comparada con una corrida anterior, todo dio igual salvo el Transformer,
+  que cambió en el tercer o cuarto decimal porque su atención en GPU no es
+  determinista.
 
 ### Extensión: atención contra autocorrelación
 
@@ -194,10 +196,10 @@ decide.
   sobre la vara estacional. Fuera del dominio ninguno: la capacidad de ajuste y la
   de transferencia van en direcciones opuestas.
 - **¿Se justificó la complejidad?** Contra la LSTM, dentro del dominio, sí: 21 %
-  menos error. Contra la GRU con L = 172, poco: unas seis veces más cómputo para
-  7 % de mejora. Fuera del dominio, no.
+  menos error. Contra la GRU con L = 172, poco: unas doce veces más cómputo para
+  8 % de mejora. Fuera del dominio, no.
 - **Costo:** unas dos horas de GPU en total (búsqueda 11 min, Fase B 19 min,
-  Fase E 86 min).
+  Fase E 93 min).
 - **Limitaciones:** tres pistas de un mismo artista, una sola pista reservada, la
   repetición entre particiones, la búsqueda no reproducible y el audio en MP3.
 - **Trabajo futuro:** más artistas, remuestrear cada grabación para que su compás
