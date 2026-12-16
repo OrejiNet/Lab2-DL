@@ -154,7 +154,7 @@ un cambio de energía.
 
 El croma queda fuera de las variables iniciales y disponible para la extensión. Su
 autocorrelación tiene su máximo más prominente en **689 pasos** en las tres grabaciones de
-entrenamiento (+0,710, +0,610 y +0,380), o sea la frase de cuatro compases: la progresión
+entrenamiento (+0,790, +0,738 y +0,507), o sea la frase de cuatro compases: la progresión
 armónica se repite en una escala distinta a la de la batería.
 
 ## Sesgos y limitaciones
