@@ -13,9 +13,9 @@ Entrega: **15 de diciembre de 2026, 23:55**
 | N° de grupo | **6** |
 | Integrante | **Cristopher Angulo Ahumada** (trabajo individual) |
 | Opción | **B — Modelado de Secuencias** (RNN, LSTM, GRU y Transformers) |
-| Dataset | **MTG-Jamendo** → una pista continua, Creative Commons |
-| Pista | *Menage A Trois*, John Russell — [jamendo.com/track/1373035](https://www.jamendo.com/track/1373035) |
-| Serie | **36.517 pasos × 16 variables**, 0 faltantes (mínimo exigido: 10.000 × 2) |
+| Dataset | **MTG-Jamendo** → cuatro grabaciones de jazz fusion, Creative Commons |
+| Pistas | tres de John Russell para entrenar y *Sera d'Ottobre* (Angus) reservada — ver [`audio/ATRIBUCION.md`](audio/ATRIBUCION.md) |
+| Serie | **159.992 pasos × 16 variables** en cuatro series, 0 faltantes (mínimo exigido: 10.000 × 2) |
 | Extensiones | **1** (lo que corresponde a un grupo de 1 integrante) |
 | Hardware | Local — NVIDIA RTX 4070 12 GB |
 | Estado | 🚧 **En curso** — dataset y EDA cerrados, modelos en ejecución |
@@ -399,11 +399,21 @@ Se usa `python -P` y no `-I`: `-P` evita cargar módulos desde el directorio de 
 es la protección que importa, sin excluir el *site-packages* de usuario donde vive
 `decorator`, una dependencia de `librosa`.
 
-### El audio no se versiona
+### El audio y las series
 
-Las 17 pistas son Creative Commons de Jamendo y la licencia de la elegida es **CC BY-NC-ND**,
-cuya cláusula *nd* prohíbe distribuir obras derivadas. Ni el audio ni las series extraídas
-se versionan: los scripts los regeneran desde la fuente.
+Las cuatro pistas del trabajo están en `audio/`, sin modificar. Son **CC BY-NC-ND 3.0** las
+tres de John Russell y **CC BY-ND 3.0** la de Angus, y todas las licencias Creative Commons
+permiten redistribuir la obra tal cual con atribución, que está en
+[`audio/ATRIBUCION.md`](audio/ATRIBUCION.md). Las series extraídas no se versionan, porque
+podrían contar como obra derivada: se regeneran con `02_extraer_serie.py`, y para correr los
+notebooks basta con extraer las cuatro:
+
+```bash
+cd scripts
+for t in 1373035 1373037 1369712 1088103; do python -P 02_extraer_serie.py ../audio/track_$t.mp3; done
+```
+
+Las otras trece candidatas las baja `01_descargar_audio.py`.
 
 ---
 

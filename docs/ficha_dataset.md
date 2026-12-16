@@ -34,22 +34,27 @@ Etiquetas de MTG-Jamendo:
 
 ### Licencias
 
-MTG-Jamendo publica únicamente material **Creative Commons**, así que las cuatro lo son.
-La variante exacta de cada una figura en su página de Jamendo, enlazada arriba; de *Menage
-A Trois* está verificado que es **BY-NC-ND**.
+Las cuatro son **Creative Commons 3.0**, y la licencia exacta de cada una viene dentro
+del propio MP3, en su etiqueta de copyright:
 
-El repositorio trata a las cuatro bajo el supuesto más restrictivo, **BY-NC-ND**, de modo
-que la decisión no depende de acertar la variante de cada una:
+| Obra | Licencia |
+|---|---|
+| Menage A Trois | CC BY-NC-ND 3.0 |
+| On The Take | CC BY-NC-ND 3.0 |
+| Bohemian Grove | CC BY-NC-ND 3.0 |
+| Sera d'Ottobre | CC BY-ND 3.0 |
 
-**BY (atribución).** Los dos artistas aparecen en esta ficha, en el README y en las
-referencias.
+Las dos permiten copiar y redistribuir la obra **sin modificar**, con atribución; la NC
+agrega que el uso no sea comercial, y un laboratorio de magíster no lo es. Lo que la
+cláusula **ND** prohíbe es distribuir obras derivadas. Eso define qué se publica:
 
-**NC (no comercial).** Un laboratorio de magíster no tiene uso comercial.
+**El audio está en el repositorio**, en `audio/`, sin modificar y con la atribución de
+cada pista en `audio/ATRIBUCION.md`. Jamendo acredita la cuarta a *Angus & Friends*.
 
-**ND (sin obras derivadas).** Prohíbe distribuir adaptaciones. Por eso **ni el audio ni las
-series extraídas se versionan**: están excluidos por `.gitignore` y los scripts los
-regeneran desde la fuente. Quien clone el repositorio baja el audio de Jamendo por su
-cuenta.
+**Las series extraídas no se versionan.** Si una serie de descriptores calculada del
+audio cuenta como obra derivada es una zona gris, y para no depender de esa lectura no
+se publican. `scripts/02_extraer_serie.py` las regenera desde los MP3, y la regeneración
+es exacta: difiere de las series que usaron los notebooks en el orden de 10⁻⁸.
 
 El único dato derivado que se publica es `assets/envolvente_banner.csv`: 2.924 valores de
 energía, 68 segundos a 43 Hz. No es una adaptación de la obra sino una **medición sobre
