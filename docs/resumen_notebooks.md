@@ -25,6 +25,17 @@ aprendido con unas grabaciones sirve en otra que el modelo nunca vio?
 - Se pasó de una grabación a cuatro porque el profesor señaló que con una sola no
   se distingue el género de la canción. Tres diagnósticos le dieron la razón.
 
+### Qué se cambió del código inicial
+
+- Las celdas de biblioteca del profesor (modelos, motor de entrenamiento, métricas,
+  gradientes y EDA) están **idénticas**. La única función que se reemplaza es
+  `make_window_loaders`, por una versión multipista con la misma firma.
+- Se adaptaron las celdas de ejecución: configuración, carga, Fase A, B, C y E. La
+  de la Fase E tenía un problema con varias pistas: su alineación borraba pistas
+  enteras en vez de recortar pasos.
+- Todo está en la sección «Qué cambiamos del código inicial, y por qué», al
+  comienzo del código base del `01`.
+
 ### La preparación (7.2 a, 7.2 b y las comprobaciones)
 
 - El ventaneo multipista mantiene la interfaz del código inicial y nunca arma una
