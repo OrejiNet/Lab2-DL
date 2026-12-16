@@ -98,6 +98,9 @@ aprendido con unas grabaciones sirve en otra que el modelo nunca vio?
 
 ### Fase B, los siete modelos con L = 689
 
+L = 689 es la frase de cuatro compases: el largo que más sobresale en la ACF de las
+tres pistas internas, y bastante más barato que 2067. Se eligió antes de la Fase E.
+
 | modelo | RMSE | val/train |
 |---|---|---|
 | Transformer | **0,0262** | 1,32 |
@@ -211,7 +214,9 @@ decide.
 2. **El compás fraccionario.** Es el hallazgo del EDA, y se propaga a la vara
    estacional (−27 % de error en la reservada).
 3. **La inversión del orden.** El mejor modelo adentro es el peor afuera, y ninguno
-   supera a una constante bien ubicada en la pista reservada.
+   supera a una constante bien ubicada en la pista reservada. Puede ser por el
+   artista o por el tempo: la reservada cambia las dos cosas, y su compás no calza
+   con las ventanas. El modelo que más usa el pasado lejano es el que más cae.
 4. **El desvanecimiento, medido.** La RNN recibe gradiente cero del pasado lejano,
    aunque su norma total explote.
 5. **El Transformer usa el pasado lejano, pero no la estructura métrica.** Lo
